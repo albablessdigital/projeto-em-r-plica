@@ -1,0 +1,36 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { suppliers } from "@/data/suppliers";
+import { SupplierCard } from "@/components/SupplierCard";
+import { useSaved } from "@/hooks/use-saved";
+import { pageHead } from "@/lib/head";
+
+export const Route = createFileRoute("/salvos")({
+  head: () => pageHead("Salvos"),
+  component: SavedPage,
+});
+
+function SavedPage() {
+  const { saved, ready } = useSaved();
+  const list = suppliers.filter((s) => saved.includes(s.id));
+  return (
+    <div className="space-y-5">
+      <h1 className="text-3xl font-bold">Salvos</h1>
+      <p className="text-muted-foreground">Ficam guardados só neste celular.</p>
+      {ready && list.length === 0 && (
+        <div className="space-y-4">
+          <p className="text-lg">Você ainda não salvou nenhum fornecedor.</p>
+          <Link to="/" className="flex min-h-[60px] items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
+            Procurar fornecedores
+          </Link>
+        </div>
+      )}
+      <ul className="space-y-4">
+        {list.map((s) => (
+          <li key={s.id}>
+            <SupplierCard supplier={s} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

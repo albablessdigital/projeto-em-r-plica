@@ -10,33 +10,79 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AjudaRouteImport } from './routes/ajuda'
+import { Route as SalvosRouteImport } from './routes/salvos'
+import { Route as CategoriaIdRouteImport } from './routes/categoria.$id'
+import { Route as FornecedorIdRouteImport } from './routes/fornecedor.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AjudaRoute = AjudaRouteImport.update({
+  id: '/ajuda',
+  path: '/ajuda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SalvosRoute = SalvosRouteImport.update({
+  id: '/salvos',
+  path: '/salvos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriaIdRoute = CategoriaIdRouteImport.update({
+  id: '/categoria/$id',
+  path: '/categoria/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FornecedorIdRoute = FornecedorIdRouteImport.update({
+  id: '/fornecedor/$id',
+  path: '/fornecedor/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ajuda': typeof AjudaRoute
+  '/salvos': typeof SalvosRoute
+  '/categoria/$id': typeof CategoriaIdRoute
+  '/fornecedor/$id': typeof FornecedorIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ajuda': typeof AjudaRoute
+  '/salvos': typeof SalvosRoute
+  '/categoria/$id': typeof CategoriaIdRoute
+  '/fornecedor/$id': typeof FornecedorIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ajuda': typeof AjudaRoute
+  '/salvos': typeof SalvosRoute
+  '/categoria/$id': typeof CategoriaIdRoute
+  '/fornecedor/$id': typeof FornecedorIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/ajuda' | '/salvos' | '/categoria/$id' | '/fornecedor/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/ajuda' | '/salvos' | '/categoria/$id' | '/fornecedor/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/ajuda'
+    | '/salvos'
+    | '/categoria/$id'
+    | '/fornecedor/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AjudaRoute: typeof AjudaRoute
+  SalvosRoute: typeof SalvosRoute
+  CategoriaIdRoute: typeof CategoriaIdRoute
+  FornecedorIdRoute: typeof FornecedorIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +94,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ajuda': {
+      id: '/ajuda'
+      path: '/ajuda'
+      fullPath: '/ajuda'
+      preLoaderRoute: typeof AjudaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/salvos': {
+      id: '/salvos'
+      path: '/salvos'
+      fullPath: '/salvos'
+      preLoaderRoute: typeof SalvosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categoria/$id': {
+      id: '/categoria/$id'
+      path: '/categoria/$id'
+      fullPath: '/categoria/$id'
+      preLoaderRoute: typeof CategoriaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fornecedor/$id': {
+      id: '/fornecedor/$id'
+      path: '/fornecedor/$id'
+      fullPath: '/fornecedor/$id'
+      preLoaderRoute: typeof FornecedorIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AjudaRoute: AjudaRoute,
+  SalvosRoute: SalvosRoute,
+  CategoriaIdRoute: CategoriaIdRoute,
+  FornecedorIdRoute: FornecedorIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

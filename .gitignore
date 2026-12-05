@@ -30,3 +30,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Generated from src/config/brand.ts
+public/manifest.webmanifest
+public/favicon.svg
+public/robots.txt
+public/llms.txt
