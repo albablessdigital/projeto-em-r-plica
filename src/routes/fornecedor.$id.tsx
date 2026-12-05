@@ -1,11 +1,14 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, Bookmark, BookmarkCheck, MessageCircle, Phone } from "lucide-react";
+import {
+  AlignLeft, ArrowLeft, Bookmark, BookmarkCheck, Clock, CreditCard, Flag, Globe, MapPin,
+  MessageCircle, Package, Phone, Share2, Tag, Truck, type LucideIcon,
+} from "lucide-react";
 import { categoryLabel } from "@/data/categories";
 import { whatsappNumber } from "@/lib/supplier-model";
 import { supplierQuery } from "@/lib/supplier-queries";
 import { ErrorState, Loading } from "@/components/States";
-import { supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
+import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
 import { pageHead } from "@/lib/head";
@@ -29,97 +32,166 @@ function SupplierPage() {
   const { isSaved, toggle, ready } = useSaved();
   const saved = ready && isSaved(s.id);
   const wa = whatsappNumber(s);
-  const others = s.phones.filter((p) => !p.whatsapp);
+
+  const place = [s.city && s.state ? `${s.city}/${s.state}` : s.city || s.state, s.address].filter(Boolean).join(" · ");
+  const first = s.phones[0];
+  const message = s.category === "importacao" ? supplierMessageEn : supplierMessage;
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: s.name, url });
+      else await navigator.clipboard.writeText(url);
+    } catch {
+      /* o cliente cancelou */
+    }
+  };
+  const action = "flex min-h-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-secondary px-1 text-center text-sm font-bold text-foreground";
 
   return (
-    <div className="space-y-5">
-      <button
-        type="button"
-        onClick={() => router.history.back()}
-        className="inline-flex min-h-12 items-center gap-2 text-lg font-bold text-primary"
-      >
-        <ArrowLeft className="size-6" aria-hidden /> Voltar
-      </button>
-
-      {s.photos.length > 0 && (
-      <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4">
-        {s.photos.map((src, i) => (
-          <img
-            key={src + i}
-            src={src}
-            alt={`Foto ${i + 1} de ${s.name}`}
-            width={720}
-            height={400}
-            loading={i === 0 ? "eager" : "lazy"}
-            className="aspect-[16/9] w-[88%] shrink-0 snap-center rounded-xl bg-muted object-cover"
-          />
-        ))}
-      </div>
-      )}
-
-      <div>
-        <h1 className="text-3xl font-bold">{s.name}</h1>
-        <p className="text-lg text-muted-foreground">
-          {[s.city && s.state ? `${s.city}/${s.state}` : s.city || s.state, s.address].filter(Boolean).join(" · ")}
-        </p>
-      </div>
-
-      {wa ? (
-        <a
-          href={whatsappLink(wa, s.category === "importacao" ? supplierMessageEn : supplierMessage)}
-          target="_blank"
-          rel="noreferrer"
-          className="flex min-h-[60px] items-center justify-center gap-3 rounded-xl bg-whatsapp px-4 text-xl font-bold text-whatsapp-foreground"
+    <div className="-mx-4 -mt-5 pb-6">
+      <div className="px-4 pt-3">
+        <button
+          type="button"
+          onClick={() => router.history.back()}
+          className="inline-flex min-h-12 items-center gap-2 text-lg font-bold text-primary"
         >
-          <MessageCircle className="size-7" aria-hidden /> Chamar no WhatsApp
-        </a>
-      ) : null}
+          <ArrowLeft className="size-6" aria-hidden /> Voltar
+        </button>
+      </div>
 
-      <button
-        type="button"
-        onClick={() => toggle(s.id)}
-        aria-pressed={saved}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-primary bg-card px-4 text-lg font-bold text-primary"
-      >
-        {saved ? <BookmarkCheck className="size-6" aria-hidden /> : <Bookmark className="size-6" aria-hidden />}
-        {saved ? "Salvo" : "Salvar"}
-      </button>
-
-      <dl className="space-y-4 rounded-xl border-2 border-border bg-card p-4">
-        <Item label="O que vende" value={[categoryLabel(s.category), ...s.subcategories].filter(Boolean).join(", ")} />
-        {s.description && <Item label="Sobre" value={s.description} />}
-        <Item label="Compra mínima" value={s.minimumOrder ?? ASK} />
-        <Item label="Paga com" value={s.paymentMethods.length ? s.paymentMethods.join(", ") : ASK} />
-        <Item label="Envia para sua cidade" value={shipsText(s)} />
-        <Item label="Prazo de entrega" value={s.deliveryTime ?? ASK} />
-      </dl>
-
-      {(s.instagramUrl || s.mapsUrl) && (
-        <div className="flex flex-col gap-2">
-          {s.mapsUrl && <a href={s.mapsUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center text-lg font-bold text-primary underline">Ver no mapa</a>}
-          {s.instagramUrl && <a href={s.instagramUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center text-lg font-bold text-primary underline">Ver Instagram</a>}
+      <div className="flex flex-col items-center gap-1 px-4 pb-5 text-center">
+        <div className="grid size-24 place-items-center overflow-hidden rounded-full border-4 border-background bg-secondary text-3xl font-bold text-primary shadow">
+          {s.photos[0] ? <img src={s.photos[0]} alt="" className="size-full object-cover" /> : s.name.slice(0, 1).toUpperCase()}
         </div>
-      )}
+        <h1 className="mt-2 text-3xl font-bold">{s.name}</h1>
+        {first && <p className="text-xl text-muted-foreground">{formatPhone(first.number)}</p>}
+        {place && <p className="text-muted-foreground">{place}</p>}
+      </div>
 
-      {others.length > 0 && (
-        <div className="space-y-2">
-          <h2 className="text-xl font-bold">Outros telefones</h2>
-          {others.map((p) => (
-            <a key={p.number} href={`tel:+${p.number}`} className="flex min-h-12 items-center gap-2 text-lg font-bold text-primary">
-              <Phone className="size-6" aria-hidden /> Ligar +{p.number}
+      <div className="flex gap-2 px-4 pb-5">
+        {wa ? (
+          <a
+            href={whatsappLink(wa, message)}
+            target="_blank"
+            rel="noreferrer"
+            className="flex min-h-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-whatsapp px-1 text-sm font-bold text-whatsapp-foreground"
+          >
+            <MessageCircle className="size-6" aria-hidden /> WhatsApp
+          </a>
+        ) : null}
+        {first ? (
+          <a href={`tel:+${first.number}`} className={action}>
+            <Phone className="size-6" aria-hidden /> Ligar
+          </a>
+        ) : null}
+        <button type="button" onClick={share} className={action}>
+          <Share2 className="size-6" aria-hidden /> Compartilhar
+        </button>
+        <button type="button" onClick={() => toggle(s.id)} aria-pressed={saved} className={action}>
+          {saved ? <BookmarkCheck className="size-6" aria-hidden /> : <Bookmark className="size-6" aria-hidden />}
+          {saved ? "Salvo" : "Salvar"}
+        </button>
+      </div>
+
+      <Block>
+        <Line icon={Tag} label="Categorias" value={[categoryLabel(s.category), ...s.subcategories].filter(Boolean).join(", ")} />
+        {s.description && <Line icon={AlignLeft} label="Sobre" value={s.description} multiline />}
+      </Block>
+
+      <Block>
+        <Line icon={Package} label="Compra mínima" value={s.minimumOrder ?? ASK} />
+        <Line icon={Truck} label="Envia para sua cidade" value={shipsText(s)} />
+        <Line icon={Clock} label="Prazo de entrega" value={s.deliveryTime ?? ASK} />
+        <Line icon={CreditCard} label="Paga com" value={s.paymentMethods.length ? s.paymentMethods.join(", ") : ASK} />
+      </Block>
+
+      {s.phones.length > 0 && (
+        <Block title="Contatos">
+          {s.phones.map((p) => (
+            <a key={p.number} href={p.whatsapp ? whatsappLink(p.number, message) : `tel:+${p.number}`} target={p.whatsapp ? "_blank" : undefined} rel="noreferrer" className="flex min-h-14 items-center gap-4 px-4 py-2">
+              {p.whatsapp ? <MessageCircle className="size-6 shrink-0 text-muted-foreground" aria-hidden /> : <Phone className="size-6 shrink-0 text-muted-foreground" aria-hidden />}
+              <span>
+                <span className="block text-lg font-bold">{formatPhone(p.number)}</span>
+                <span className="block text-sm text-muted-foreground">{p.whatsapp ? "WhatsApp" : "Telefone"}</span>
+              </span>
             </a>
           ))}
-        </div>
+        </Block>
       )}
+
+      {s.photos.length > 1 && (
+        <Block title={`Fotos do catálogo (${s.photos.length})`}>
+          <div className="flex snap-x gap-2 overflow-x-auto px-4 py-1">
+            {s.photos.map((src, i) => (
+              <img
+                key={src + i}
+                src={src}
+                alt={`Foto ${i + 1} de ${s.name}`}
+                width={224}
+                height={224}
+                loading="lazy"
+                className="size-28 shrink-0 snap-start rounded-lg bg-muted object-cover"
+              />
+            ))}
+          </div>
+        </Block>
+      )}
+
+      {(s.instagramUrl || s.mapsUrl) && (
+        <Block>
+          {s.mapsUrl && <LinkLine href={s.mapsUrl} icon={MapPin} text="Ver no mapa" />}
+          {s.instagramUrl && <LinkLine href={s.instagramUrl} icon={Globe} text="Ver Instagram" />}
+        </Block>
+      )}
+
+      <Block>
+        <a
+          href={whatsappLink(brand.supportWhatsapp, `Olá! O contato do fornecedor ${s.name} mudou ou está errado.`)}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-14 items-center gap-4 px-4 py-2 font-bold text-destructive"
+        >
+          <Flag className="size-6 shrink-0" aria-hidden /> O número mudou ou está errado? Avise
+        </a>
+      </Block>
     </div>
   );
 }
 
-function Item({ label, value }: { label: string; value: string }) {
+function formatPhone(n: string) {
+  const d = n.replace(/\D/g, "");
+  const br = d.startsWith("55") && d.length >= 12 ? d.slice(2) : null;
+  if (!br) return `+${d}`;
+  const ddd = br.slice(0, 2);
+  const rest = br.slice(2);
+  return `(${ddd}) ${rest.length === 9 ? `${rest.slice(0, 5)}-${rest.slice(5)}` : `${rest.slice(0, 4)}-${rest.slice(4)}`}`;
+}
+
+function Block({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <div>
-      <dt className="font-bold">{label}</dt>
-      <dd>{value}</dd>
+    <section className="border-t-[10px] border-secondary py-2">
+      {title && <h2 className="px-4 pt-2 text-base font-bold text-muted-foreground">{title}</h2>}
+      {children}
+    </section>
+  );
+}
+
+function Line({ icon: Icon, label, value, multiline }: { icon: LucideIcon; label: string; value: string; multiline?: boolean }) {
+  return (
+    <div className="flex items-start gap-4 px-4 py-3">
+      <Icon className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="min-w-0">
+        <p className={`text-lg ${multiline ? "whitespace-pre-line" : ""}`}>{value}</p>
+        <p className="text-sm text-muted-foreground">{label}</p>
+      </div>
     </div>
+  );
+}
+
+function LinkLine({ href, icon: Icon, text }: { href: string; icon: LucideIcon; text: string }) {
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className="flex min-h-14 items-center gap-4 px-4 py-2 text-lg font-bold text-primary">
+      <Icon className="size-6 shrink-0" aria-hidden /> {text}
+    </a>
   );
 }

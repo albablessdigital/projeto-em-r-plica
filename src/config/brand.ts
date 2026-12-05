@@ -11,10 +11,10 @@ export const brand = {
   supportWhatsapp: "5511900000000",
   logoText: "OX",
   colors: {
-    primary: "#0B4F8A",
-    text: "#13202B",
-    background: "#F4F7F9",
-    whatsapp: "#0F6B3A",
+    primary: "#0A6B5C",
+    text: "#14181F",
+    background: "#FFFFFF",
+    whatsapp: "#0A6B5C",
     highlight: "#FFC83D",
   },
 } as const;

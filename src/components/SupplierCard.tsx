@@ -4,7 +4,7 @@ import { ASK, shipsText } from "@/lib/supplier-text";
 
 export function SupplierCard({ supplier }: { supplier: Supplier }) {
   return (
-    <article className="overflow-hidden rounded-xl border-2 border-border bg-card">
+    <article className="overflow-hidden rounded-xl border border-border bg-card">
       {supplier.photos[0] ? (
       <img
         src={supplier.photos[0]}
