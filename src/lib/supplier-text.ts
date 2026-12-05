@@ -1,4 +1,4 @@
-import type { Supplier } from "@/data/suppliers";
+import type { Supplier } from "@/lib/supplier-model";
 
 export const ASK = "Perguntar";
 

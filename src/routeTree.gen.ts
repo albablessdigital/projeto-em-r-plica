@@ -10,14 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AjudaRouteImport } from './routes/ajuda'
 import { Route as SalvosRouteImport } from './routes/salvos'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as CategoriaIdRouteImport } from './routes/categoria.$id'
 import { Route as FornecedorIdRouteImport } from './routes/fornecedor.$id'
+import { Route as AdminFornecedorIdRouteImport } from './routes/admin.fornecedor.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AjudaRoute = AjudaRouteImport.update({
@@ -30,6 +39,16 @@ const SalvosRoute = SalvosRouteImport.update({
   path: '/salvos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminImportarRoute = AdminImportarRouteImport.update({
+  id: '/importar',
+  path: '/importar',
+  getParentRoute: () => AdminRoute,
+} as any)
 const CategoriaIdRoute = CategoriaIdRouteImport.update({
   id: '/categoria/$id',
   path: '/categoria/$id',
@@ -40,45 +59,83 @@ const FornecedorIdRoute = FornecedorIdRouteImport.update({
   path: '/fornecedor/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminFornecedorIdRoute = AdminFornecedorIdRouteImport.update({
+  id: '/fornecedor/$id',
+  path: '/fornecedor/$id',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/ajuda': typeof AjudaRoute
   '/salvos': typeof SalvosRoute
+  '/admin/importar': typeof AdminImportarRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/fornecedor/$id': typeof AdminFornecedorIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ajuda': typeof AjudaRoute
   '/salvos': typeof SalvosRoute
+  '/admin/importar': typeof AdminImportarRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/fornecedor/$id': typeof AdminFornecedorIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/ajuda': typeof AjudaRoute
   '/salvos': typeof SalvosRoute
+  '/admin/importar': typeof AdminImportarRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/fornecedor/$id': typeof AdminFornecedorIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ajuda' | '/salvos' | '/categoria/$id' | '/fornecedor/$id'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/ajuda'
+    | '/salvos'
+    | '/admin/importar'
+    | '/categoria/$id'
+    | '/fornecedor/$id'
+    | '/admin/'
+    | '/admin/fornecedor/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ajuda' | '/salvos' | '/categoria/$id' | '/fornecedor/$id'
-  id:
-    | '__root__'
+  to:
     | '/'
     | '/ajuda'
     | '/salvos'
+    | '/admin/importar'
     | '/categoria/$id'
     | '/fornecedor/$id'
+    | '/admin'
+    | '/admin/fornecedor/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/ajuda'
+    | '/salvos'
+    | '/admin/importar'
+    | '/categoria/$id'
+    | '/fornecedor/$id'
+    | '/admin/'
+    | '/admin/fornecedor/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   AjudaRoute: typeof AjudaRoute
   SalvosRoute: typeof SalvosRoute
   CategoriaIdRoute: typeof CategoriaIdRoute
@@ -92,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ajuda': {
@@ -108,6 +172,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SalvosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/importar': {
+      id: '/admin/importar'
+      path: '/importar'
+      fullPath: '/admin/importar'
+      preLoaderRoute: typeof AdminImportarRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/categoria/$id': {
       id: '/categoria/$id'
       path: '/categoria/$id'
@@ -122,11 +200,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FornecedorIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/fornecedor/$id': {
+      id: '/admin/fornecedor/$id'
+      path: '/fornecedor/$id'
+      fullPath: '/admin/fornecedor/$id'
+      preLoaderRoute: typeof AdminFornecedorIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminImportarRoute: typeof AdminImportarRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminFornecedorIdRoute: typeof AdminFornecedorIdRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminImportarRoute: AdminImportarRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminFornecedorIdRoute: AdminFornecedorIdRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   AjudaRoute: AjudaRoute,
   SalvosRoute: SalvosRoute,
   CategoriaIdRoute: CategoriaIdRoute,

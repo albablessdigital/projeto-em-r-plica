@@ -1,7 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Glasses, Sun, Eye, Package, Stamp, Cog, Ship, Search } from "lucide-react";
-import { categories, searchSuppliers, type CategoryId } from "@/data/suppliers";
+import { useQuery } from "@tanstack/react-query";
+import { categories, type CategoryId } from "@/data/categories";
+import { searchQuery } from "@/lib/supplier-queries";
+import { useDebounced } from "@/hooks/use-debounced";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/")({
@@ -21,7 +24,9 @@ const icons: Record<CategoryId, typeof Glasses> = {
 
 function Index() {
   const [query, setQuery] = useState("");
-  const results = searchSuppliers(query);
+  const debounced = useDebounced(query.trim(), 350);
+  const search = useQuery(searchQuery(debounced));
+  const results = search.data ?? [];
   const grid = categories.filter((c) => c.id !== "importacao");
 
   return (
@@ -66,13 +71,17 @@ function Index() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ex.: Exemplo A"
+            placeholder="Digite o nome"
             className="min-h-14 w-full rounded-xl border-2 border-input bg-card pr-3 pl-11 text-lg outline-hidden focus:border-primary"
           />
         </div>
         {query.trim() !== "" && (
           <ul className="space-y-2" aria-live="polite">
-            {results.length === 0 && <li className="py-2">Nenhum fornecedor com esse nome.</li>}
+            {(search.isFetching || debounced !== query.trim()) && <li className="py-2">Procurando...</li>}
+            {search.isError && <li className="py-2">Não deu para procurar. Confira sua internet.</li>}
+            {search.isSuccess && debounced === query.trim() && !search.isFetching && results.length === 0 && (
+              <li className="py-2">Nenhum fornecedor com esse nome.</li>
+            )}
             {results.map((s) => (
               <li key={s.id}>
                 <Link

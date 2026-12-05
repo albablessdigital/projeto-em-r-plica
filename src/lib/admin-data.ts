@@ -1,0 +1,96 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables, TablesInsert } from "@/integrations/supabase/types";
+import { isStoredPath, PHOTO_BUCKET } from "./supplier-model";
+import type { ImportedSupplier } from "./supplier-import";
+
+export type AdminSupplier = Tables<"suppliers"> & {
+  supplier_phones: Pick<Tables<"supplier_phones">, "number" | "is_whatsapp" | "position">[];
+  supplier_notes: Pick<Tables<"supplier_notes">, "pending" | "contact_status" | "contact_date" | "notes"> | null;
+};
+
+const SELECT = "*,supplier_phones(number,is_whatsapp,position),supplier_notes(pending,contact_status,contact_date,notes)";
+
+export async function listAdminSuppliers(): Promise<AdminSupplier[]> {
+  const { data, error } = await supabase.from("suppliers").select(SELECT).order("display_order").order("name");
+  if (error) throw error;
+  return data as unknown as AdminSupplier[];
+}
+
+export async function getAdminSupplier(id: string): Promise<AdminSupplier | null> {
+  const { data, error } = await supabase.from("suppliers").select(SELECT).eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data as unknown as AdminSupplier | null;
+}
+
+export async function setPublished(id: string, published: boolean) {
+  const { error } = await supabase.from("suppliers").update({ published }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function deleteSupplier(id: string) {
+  const { error } = await supabase.from("suppliers").delete().eq("id", id);
+  if (error) throw error;
+}
+
+export interface SupplierInput {
+  supplier: TablesInsert<"suppliers">;
+  phones: { number: string; is_whatsapp: boolean }[];
+  notes: { pending: string[]; contact_status: string | null; contact_date: string | null; notes: string | null };
+}
+
+export async function saveSupplier(input: SupplierInput, originalId?: string) {
+  const { supplier, phones, notes } = input;
+  if (originalId && originalId !== supplier.id) {
+    const { error } = await supabase.from("suppliers").update({ id: supplier.id }).eq("id", originalId);
+    if (error) throw error;
+  }
+  const { error } = await supabase.from("suppliers").upsert(supplier, { onConflict: "id" });
+  if (error) throw error;
+  await replacePhones(supplier.id, phones);
+  const { error: nErr } = await supabase.from("supplier_notes").upsert({ supplier_id: supplier.id, ...notes });
+  if (nErr) throw nErr;
+}
+
+async function replacePhones(id: string, phones: { number: string; is_whatsapp: boolean }[]) {
+  const { error: dErr } = await supabase.from("supplier_phones").delete().eq("supplier_id", id);
+  if (dErr) throw dErr;
+  if (phones.length) {
+    const { error } = await supabase
+      .from("supplier_phones")
+      .insert(phones.map((p, i) => ({ supplier_id: id, number: p.number, is_whatsapp: p.is_whatsapp, position: i })));
+    if (error) throw error;
+  }
+}
+
+// Importação: reimportar o mesmo id atualiza; tudo entra como não publicado.
+export async function importSupplier(item: ImportedSupplier) {
+  const { phones, pending, ...rest } = item;
+  const { error } = await supabase.from("suppliers").upsert({ ...rest, payment_methods: rest.payment_methods as never, published: false }, { onConflict: "id" });
+  if (error) throw error;
+  await replacePhones(item.id, phones);
+  const { error: nErr } = await supabase.from("supplier_notes").upsert({ supplier_id: item.id, pending });
+  if (nErr) throw nErr;
+}
+
+export async function setPhotos(id: string, cover: string | null, gallery: string[]) {
+  const { error } = await supabase.from("suppliers").update({ cover_image_url: cover, gallery_urls: gallery }).eq("id", id);
+  if (error) throw error;
+}
+
+export async function uploadPhoto(supplierId: string, file: File) {
+  const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${supplierId.replace(/[^a-zA-Z0-9_-]/g, "_")}/${Date.now()}.${ext}`;
+  const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, file, { contentType: file.type });
+  if (error) throw error;
+  return path;
+}
+
+export async function photoUrls(paths: string[]) {
+  const stored = paths.filter(isStoredPath);
+  const map = new Map<string, string>();
+  if (stored.length) {
+    const { data } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrls(stored, 3600);
+    for (const d of data ?? []) if (d.path && d.signedUrl) map.set(d.path, d.signedUrl);
+  }
+  return paths.map((p) => (isStoredPath(p) ? map.get(p) ?? "" : p));
+}

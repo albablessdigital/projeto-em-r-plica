@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -131,15 +132,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const isAdmin = useRouterState({ select: (s) => s.location.pathname.startsWith("/admin") });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Header />
-      <main className="mx-auto max-w-xl px-4 pt-5 pb-28">
+      <main className={isAdmin ? "mx-auto max-w-5xl px-4 pt-5 pb-16" : "mx-auto max-w-xl px-4 pt-5 pb-28"}>
         <Outlet />
       </main>
-      <BottomNav />
+      {!isAdmin && <BottomNav />}
     </QueryClientProvider>
   );
 }

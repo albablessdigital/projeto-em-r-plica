@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import type { Supplier } from "@/data/suppliers";
+import type { Supplier } from "@/lib/supplier-model";
 import { ASK, shipsText } from "@/lib/supplier-text";
 
 export function SupplierCard({ supplier }: { supplier: Supplier }) {
   return (
     <article className="overflow-hidden rounded-xl border-2 border-border bg-card">
+      {supplier.photos[0] ? (
       <img
         src={supplier.photos[0]}
         alt=""
@@ -13,6 +14,7 @@ export function SupplierCard({ supplier }: { supplier: Supplier }) {
         height={400}
         className="aspect-[16/9] w-full bg-muted object-cover"
       />
+      ) : null}
       <div className="space-y-3 p-4">
         <div>
           <h2 className="text-xl font-bold">{supplier.name}</h2>

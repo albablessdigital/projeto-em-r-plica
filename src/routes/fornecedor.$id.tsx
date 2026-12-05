@@ -1,25 +1,30 @@
-import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Bookmark, BookmarkCheck, MessageCircle, Phone } from "lucide-react";
-import { categoryLabel, getSupplier, whatsappNumber } from "@/data/suppliers";
+import { categoryLabel } from "@/data/categories";
+import { whatsappNumber } from "@/lib/supplier-model";
+import { supplierQuery } from "@/lib/supplier-queries";
+import { ErrorState, Loading } from "@/components/States";
 import { supplierMessage, whatsappLink } from "@/config/brand";
 import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/fornecedor/$id")({
-  loader: ({ params }) => {
-    const supplier = getSupplier(params.id);
-    if (!supplier) throw notFound();
-    return { supplier };
+  loader: async ({ params, context }) => {
+    const supplier = await context.queryClient.ensureQueryData(supplierQuery(params.id));
+    return { name: supplier.name, description: supplier.description };
   },
-  head: ({ loaderData }) => pageHead(loaderData?.supplier.name ?? "Fornecedor", loaderData?.supplier.description),
+  head: ({ loaderData }) => pageHead(loaderData?.name ?? "Fornecedor", loaderData?.description || undefined),
+  pendingComponent: () => <Loading />,
   component: SupplierPage,
   notFoundComponent: () => <p className="text-lg">Fornecedor não encontrado.</p>,
-  errorComponent: () => <p className="text-lg">Não foi possível abrir esta página.</p>,
+  errorComponent: () => <ErrorState />,
 });
 
 function SupplierPage() {
-  const { supplier: s } = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const { data: s } = useSuspenseQuery(supplierQuery(id));
   const router = useRouter();
   const { isSaved, toggle, ready } = useSaved();
   const saved = ready && isSaved(s.id);
@@ -36,6 +41,7 @@ function SupplierPage() {
         <ArrowLeft className="size-6" aria-hidden /> Voltar
       </button>
 
+      {s.photos.length > 0 && (
       <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4">
         {s.photos.map((src, i) => (
           <img
@@ -49,11 +55,12 @@ function SupplierPage() {
           />
         ))}
       </div>
+      )}
 
       <div>
         <h1 className="text-3xl font-bold">{s.name}</h1>
         <p className="text-lg text-muted-foreground">
-          {s.city}/{s.state} · {s.address}
+          {[s.city && s.state ? `${s.city}/${s.state}` : s.city || s.state, s.address].filter(Boolean).join(" · ")}
         </p>
       </div>
 
@@ -80,12 +87,19 @@ function SupplierPage() {
 
       <dl className="space-y-4 rounded-xl border-2 border-border bg-card p-4">
         <Item label="O que vende" value={[categoryLabel(s.category), ...s.subcategories].filter(Boolean).join(", ")} />
-        <Item label="Sobre" value={s.description} />
+        {s.description && <Item label="Sobre" value={s.description} />}
         <Item label="Compra mínima" value={s.minimumOrder ?? ASK} />
         <Item label="Paga com" value={s.paymentMethods.length ? s.paymentMethods.join(", ") : ASK} />
         <Item label="Envia para sua cidade" value={shipsText(s)} />
         <Item label="Prazo de entrega" value={s.deliveryTime ?? ASK} />
       </dl>
+
+      {(s.instagramUrl || s.mapsUrl) && (
+        <div className="flex flex-col gap-2">
+          {s.mapsUrl && <a href={s.mapsUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center text-lg font-bold text-primary underline">Ver no mapa</a>}
+          {s.instagramUrl && <a href={s.instagramUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center text-lg font-bold text-primary underline">Ver Instagram</a>}
+        </div>
+      )}
 
       {others.length > 0 && (
         <div className="space-y-2">

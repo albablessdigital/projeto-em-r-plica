@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { suppliers } from "@/data/suppliers";
+import { useQuery } from "@tanstack/react-query";
 import { SupplierCard } from "@/components/SupplierCard";
+import { ErrorState, Loading } from "@/components/States";
 import { useSaved } from "@/hooks/use-saved";
+import { savedQuery } from "@/lib/supplier-queries";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/salvos")({
@@ -11,12 +13,17 @@ export const Route = createFileRoute("/salvos")({
 
 function SavedPage() {
   const { saved, ready } = useSaved();
-  const list = suppliers.filter((s) => saved.includes(s.id));
+  const query = useQuery({ ...savedQuery(saved), enabled: ready && saved.length > 0 });
+  const list = query.data ?? [];
+  const empty = ready && (saved.length === 0 || (query.isSuccess && list.length === 0));
+
   return (
     <div className="space-y-5">
       <h1 className="text-3xl font-bold">Salvos</h1>
       <p className="text-muted-foreground">Ficam guardados só neste celular.</p>
-      {ready && list.length === 0 && (
+      {(!ready || query.isLoading) && <Loading />}
+      {query.isError && <ErrorState onRetry={() => void query.refetch()} />}
+      {empty && (
         <div className="space-y-4">
           <p className="text-lg">Você ainda não salvou nenhum fornecedor.</p>
           <Link to="/" className="flex min-h-[60px] items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
