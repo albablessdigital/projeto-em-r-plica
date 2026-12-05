@@ -1,3 +1,4 @@
+import { placeText } from "@/lib/supplier-model";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Glasses, Sun, Eye, Package, Stamp, Cog, Ship, Search } from "lucide-react";
@@ -91,7 +92,7 @@ function Index() {
                 >
                   <span className="font-bold">{s.name}</span>
                   <span className="text-muted-foreground">
-                    {s.city}/{s.state}
+                    {placeText(s)}
                   </span>
                 </Link>
               </li>

@@ -41,6 +41,8 @@ const aliases: Record<string, CategoryId> = {
   maquinas: "maquinas",
   "maquinas e laboratorio": "maquinas",
   laboratorio: "maquinas",
+  equipamentos: "maquinas",
+  "equipamentos e laboratorio": "maquinas",
   importacao: "importacao",
   "importar da china": "importacao",
   china: "importacao",

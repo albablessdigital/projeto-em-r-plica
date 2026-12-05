@@ -26,6 +26,7 @@ export function whatsappLink(phone: string, message: string) {
 }
 
 export const supplierMessage = `Olá! Vi vocês no ${brand.name} e quero saber os preços.`;
+export const supplierMessageEn = `Hello! I found you on ${brand.name} and would like to know your prices.`;
 export const supportMessage = `Olá! Preciso de ajuda com o ${brand.name}.`;
 
 export function pageTitle(page?: string) {

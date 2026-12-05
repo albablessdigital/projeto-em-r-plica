@@ -39,3 +39,10 @@ describe("Importação", () => {
     expect(paymentList({ pix: { accepted: true }, cash: { accepted: false }, credit: { accepted: true, note: "até 3x" } })).toEqual(["Pix", "Cartão de crédito (até 3x)"]);
   });
 });
+
+import { toCategoryId } from "@/data/categories";
+
+it("aceita as categorias da planilha limpa", () => {
+  const nomes = ["Armações", "Solares", "Lentes", "Acessórios", "Gravação", "Equipamentos e laboratório", "Importação"];
+  expect(nomes.filter((n) => !toCategoryId(n))).toEqual([]);
+});

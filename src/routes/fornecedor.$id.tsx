@@ -5,7 +5,7 @@ import { categoryLabel } from "@/data/categories";
 import { whatsappNumber } from "@/lib/supplier-model";
 import { supplierQuery } from "@/lib/supplier-queries";
 import { ErrorState, Loading } from "@/components/States";
-import { supplierMessage, whatsappLink } from "@/config/brand";
+import { supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
 import { pageHead } from "@/lib/head";
@@ -66,7 +66,7 @@ function SupplierPage() {
 
       {wa ? (
         <a
-          href={whatsappLink(wa, supplierMessage)}
+          href={whatsappLink(wa, s.category === "importacao" ? supplierMessageEn : supplierMessage)}
           target="_blank"
           rel="noreferrer"
           className="flex min-h-[60px] items-center justify-center gap-3 rounded-xl bg-whatsapp px-4 text-xl font-bold text-whatsapp-foreground"
@@ -106,7 +106,7 @@ function SupplierPage() {
           <h2 className="text-xl font-bold">Outros telefones</h2>
           {others.map((p) => (
             <a key={p.number} href={`tel:+${p.number}`} className="flex min-h-12 items-center gap-2 text-lg font-bold text-primary">
-              <Phone className="size-6" aria-hidden /> Ligar
+              <Phone className="size-6" aria-hidden /> Ligar +{p.number}
             </a>
           ))}
         </div>

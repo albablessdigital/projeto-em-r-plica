@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { Supplier } from "@/lib/supplier-model";
+import { placeText, type Supplier } from "@/lib/supplier-model";
 import { ASK, shipsText } from "@/lib/supplier-text";
 
 export function SupplierCard({ supplier }: { supplier: Supplier }) {
@@ -19,7 +19,7 @@ export function SupplierCard({ supplier }: { supplier: Supplier }) {
         <div>
           <h2 className="text-xl font-bold">{supplier.name}</h2>
           <p className="text-muted-foreground">
-            {supplier.city}/{supplier.state}
+            {placeText(supplier)}
           </p>
         </div>
         <dl className="space-y-1">

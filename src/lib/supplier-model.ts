@@ -7,7 +7,7 @@ export type PaymentKey = "cash" | "pix" | "credit" | "installments" | "payment_l
 export type PaymentMethods = Partial<Record<PaymentKey, PaymentMethod>>;
 
 export const paymentLabels: Record<PaymentKey, string> = {
-  cash: "Dinheiro",
+  cash: "À vista",
   pix: "Pix",
   credit: "Cartão de crédito",
   installments: "Parcelado",
@@ -50,6 +50,10 @@ export function paymentList(value: unknown): string[] {
     const n = typeof note === "string" && note.trim() ? ` (${note.trim()})` : "";
     return [paymentLabels[key] + n];
   });
+}
+
+export function placeText(s: { city: string; state: string }) {
+  return [s.city, s.state].filter(Boolean).join("/");
 }
 
 export function whatsappNumber(s: Supplier) {
