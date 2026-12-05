@@ -15,6 +15,13 @@
       "when": 1796494502242,
       "tag": "0001_supplier_photos_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796495096868,
+      "tag": "0002_restrict_supplier_photo_reads",
+      "breakpoints": true
     }
   ]
 }

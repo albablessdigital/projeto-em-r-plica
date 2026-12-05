@@ -187,6 +187,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      published_photo_paths: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
     }
     Enums: {
       app_role: "admin"
