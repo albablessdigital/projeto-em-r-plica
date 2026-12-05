@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AjudaRouteImport } from './routes/ajuda'
+import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as SalvosRouteImport } from './routes/salvos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
@@ -32,6 +33,11 @@ const AdminRoute = AdminRouteImport.update({
 const AjudaRoute = AjudaRouteImport.update({
   id: '/ajuda',
   path: '/ajuda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SalvosRoute = SalvosRouteImport.update({
@@ -69,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/ajuda': typeof AjudaRoute
+  '/entrar': typeof EntrarRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
   '/categoria/$id': typeof CategoriaIdRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ajuda': typeof AjudaRoute
+  '/entrar': typeof EntrarRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
   '/categoria/$id': typeof CategoriaIdRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/ajuda': typeof AjudaRoute
+  '/entrar': typeof EntrarRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
   '/categoria/$id': typeof CategoriaIdRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/ajuda'
+    | '/entrar'
     | '/salvos'
     | '/admin/importar'
     | '/categoria/$id'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/ajuda'
+    | '/entrar'
     | '/salvos'
     | '/admin/importar'
     | '/categoria/$id'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/ajuda'
+    | '/entrar'
     | '/salvos'
     | '/admin/importar'
     | '/categoria/$id'
@@ -137,6 +149,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   AjudaRoute: typeof AjudaRoute
+  EntrarRoute: typeof EntrarRoute
   SalvosRoute: typeof SalvosRoute
   CategoriaIdRoute: typeof CategoriaIdRoute
   FornecedorIdRoute: typeof FornecedorIdRoute
@@ -163,6 +176,13 @@ declare module '@tanstack/react-router' {
       path: '/ajuda'
       fullPath: '/ajuda'
       preLoaderRoute: typeof AjudaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/salvos': {
@@ -228,6 +248,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   AjudaRoute: AjudaRoute,
+  EntrarRoute: EntrarRoute,
   SalvosRoute: SalvosRoute,
   CategoriaIdRoute: CategoriaIdRoute,
   FornecedorIdRoute: FornecedorIdRoute,

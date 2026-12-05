@@ -2,7 +2,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   AlignLeft, ArrowLeft, Bookmark, BookmarkCheck, Clock, CreditCard, Flag, Globe, MapPin,
-  MessageCircle, Package, Phone, Share2, Tag, Truck, type LucideIcon,
+  Lock, MessageCircle, Package, Phone, Share2, Tag, Truck, type LucideIcon,
 } from "lucide-react";
 import { categoryLabel } from "@/data/categories";
 import { whatsappNumber } from "@/lib/supplier-model";
@@ -11,6 +11,9 @@ import { ErrorState, Loading } from "@/components/States";
 import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
+import { useUser } from "@/hooks/use-user";
+import { Link } from "@tanstack/react-router";
+import { GoogleButton } from "@/components/GoogleButton";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/fornecedor/$id")({
@@ -32,6 +35,8 @@ function SupplierPage() {
   const { isSaved, toggle, ready } = useSaved();
   const saved = ready && isSaved(s.id);
   const wa = whatsappNumber(s);
+  const user = useUser();
+  const loggedIn = !!user;
 
   const place = [s.city && s.state ? `${s.city}/${s.state}` : s.city || s.state, s.address].filter(Boolean).join(" · ");
   const first = s.phones[0];
@@ -107,15 +112,39 @@ function SupplierPage() {
 
       {s.phones.length > 0 && (
         <Block title="Contatos">
-          {s.phones.map((p) => (
-            <a key={p.number} href={p.whatsapp ? whatsappLink(p.number, message) : `tel:+${p.number}`} target={p.whatsapp ? "_blank" : undefined} rel="noreferrer" className="flex min-h-14 items-center gap-4 px-4 py-2">
-              {p.whatsapp ? <MessageCircle className="size-6 shrink-0 text-muted-foreground" aria-hidden /> : <Phone className="size-6 shrink-0 text-muted-foreground" aria-hidden />}
-              <span>
-                <span className="block text-lg font-bold">{formatPhone(p.number)}</span>
-                <span className="block text-sm text-muted-foreground">{p.whatsapp ? "WhatsApp" : "Telefone"}</span>
-              </span>
-            </a>
-          ))}
+          {s.phones.map((p, idx) => {
+            const open = loggedIn || idx === 0;
+            const Icon = p.whatsapp ? MessageCircle : Phone;
+            const text = open ? formatPhone(p.number) : maskPhone(p.number);
+            const inner = (
+              <>
+                <Icon className="size-6 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="flex-1">
+                  <span className="block text-lg font-bold">{text}</span>
+                  <span className="block text-sm text-muted-foreground">{p.whatsapp ? "WhatsApp" : "Telefone"}</span>
+                </span>
+                {!open && (
+                  <span className="inline-flex items-center gap-1 text-sm font-bold text-primary">
+                    <Lock className="size-5" aria-hidden /> Entre
+                  </span>
+                )}
+              </>
+            );
+            return open ? (
+              <a key={p.number} href={p.whatsapp ? whatsappLink(p.number, message) : `tel:+${p.number}`} target={p.whatsapp ? "_blank" : undefined} rel="noreferrer" className="flex min-h-14 items-center gap-4 px-4 py-2">
+                {inner}
+              </a>
+            ) : (
+              <Link key={p.number} to="/entrar" className="flex min-h-14 items-center gap-4 px-4 py-2">
+                {inner}
+              </Link>
+            );
+          })}
+          {!loggedIn && s.phones.length > 1 && (
+            <div className="px-4 pt-2 pb-1">
+              <GoogleButton redirectTo={`/fornecedor/${s.id}`} label="Entrar com Google para ver tudo" />
+            </div>
+          )}
         </Block>
       )}
 
@@ -165,6 +194,11 @@ function formatPhone(n: string) {
   const ddd = br.slice(0, 2);
   const rest = br.slice(2);
   return `(${ddd}) ${rest.length === 9 ? `${rest.slice(0, 5)}-${rest.slice(5)}` : `${rest.slice(0, 4)}-${rest.slice(4)}`}`;
+}
+
+function maskPhone(n: string) {
+  const f = formatPhone(n);
+  return f.replace(/\d(?=[^]*\d{2}$)/g, "•");
 }
 
 function Block({ title, children }: { title?: string; children: React.ReactNode }) {

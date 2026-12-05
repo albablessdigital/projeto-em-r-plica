@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { brand } from "@/config/brand";
+import { useUser } from "@/hooks/use-user";
 
 export function Header() {
+  const user = useUser();
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex max-w-xl items-center gap-3 px-4 py-3">
@@ -11,6 +13,14 @@ export function Header() {
           </span>
           <span className="text-2xl font-bold">{brand.name}</span>
         </Link>
+        {user !== undefined && (
+          <Link
+            to="/entrar"
+            className="ml-auto flex min-h-11 items-center rounded-full border-2 border-foreground px-4 text-base font-bold"
+          >
+            {user ? "Minha conta" : "Entrar"}
+          </Link>
+        )}
       </div>
     </header>
   );

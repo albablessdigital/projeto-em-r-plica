@@ -5,6 +5,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { Loading } from "@/components/States";
 import { Toaster } from "@/components/ui/sonner";
+import { GoogleButton } from "@/components/GoogleButton";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -100,6 +101,8 @@ function SignIn() {
         <input type="password" required minLength={8} autoComplete={mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className="min-h-12 w-full rounded-xl border-2 border-input bg-card px-3" />
       </label>
       {msg && <p role="alert" className="font-bold">{msg}</p>}
+      <GoogleButton redirectTo="/admin" />
+      <p className="text-center text-muted-foreground">ou com e-mail e senha</p>
       <button disabled={busy} className="min-h-[60px] w-full rounded-xl bg-primary text-lg font-bold text-primary-foreground disabled:opacity-60">
         {busy ? "Aguarde..." : mode === "in" ? "Entrar" : "Criar conta"}
       </button>
