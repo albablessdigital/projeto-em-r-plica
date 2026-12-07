@@ -8,7 +8,7 @@ export function asaasEnabled() {
 }
 
 function base() {
-  return process.env["ASAAS_ENV"] === "production" ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
+  return process.env["ASAAS_ENV"] === "sandbox" ? "https://api-sandbox.asaas.com/v3" : "https://api.asaas.com/v3";
 }
 
 async function call<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
