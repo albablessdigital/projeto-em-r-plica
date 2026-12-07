@@ -28,8 +28,10 @@ function CategoryPage() {
   const { label } = Route.useLoaderData();
   const { data: list } = useSuspenseQuery(categoryQuery(id));
   const [text, setText] = useState("");
+  const [uf, setUf] = useState("");
+  const ufs = [...new Set(list.map((s) => s.state).filter(Boolean))].sort();
   const t = normalizeText(text);
-  const shown = t ? list.filter((s) => normalizeText(`${s.name} ${s.city} ${s.state}`).includes(t)) : list;
+  const shown = list.filter((s) => (!uf || s.state === uf) && (!t || normalizeText(`${s.name} ${s.city} ${s.state}`).includes(t)));
   const contacts = useContacts(shown.map((s) => s.id));
   return (
     <div className="space-y-5">
@@ -48,10 +50,26 @@ function CategoryPage() {
             aria-label={`Procurar em ${label}`}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Procurar por nome ou cidade"
+            placeholder="Nome ou cidade"
             className="min-h-14 w-full rounded-xl border-2 border-border bg-card pr-3 pl-11 text-lg outline-hidden focus:border-primary"
           />
         </div>
+      )}
+      {ufs.length > 1 && (
+        <ul aria-label="Filtrar por estado" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          {["", ...ufs].map((u) => (
+            <li key={u || "todos"} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => setUf(u)}
+                aria-pressed={uf === u}
+                className={`flex min-h-11 items-center rounded-full border px-4 text-base font-bold ${uf === u ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+              >
+                {u || "Todos"}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
       {list.length === 0 ? (
         <p className="text-lg">Ainda não temos fornecedores aqui. Volte em breve.</p>
