@@ -72,7 +72,7 @@ function ImportPage() {
       <p>Separador “;”, UTF-8. O mesmo id atualiza o fornecedor existente. Tudo entra como <b>não publicado</b>.</p>
       <label className="block font-bold">
         Arquivo CSV
-        <input type="file" accept=".csv,text/csv" disabled={!!progress} className="mt-1 block min-h-12" onChange={(e) => void onFile(e.target.files?.[0])} />
+        <input type="file" accept=".csv,text/csv" disabled={!!progress} className="mt-1 block min-h-12 w-full max-w-full text-base" onChange={(e) => void onFile(e.target.files?.[0])} />
       </label>
 
       {preview && !progress && (

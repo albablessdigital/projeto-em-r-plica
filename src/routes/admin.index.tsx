@@ -143,7 +143,7 @@ function Coverage({ suppliers }: { suppliers: { state: string }[] }) {
   const count = (uf: string) => suppliers.filter((s) => s.state.trim().toUpperCase() === uf).length;
   const abroad = suppliers.filter((s) => !s.state.trim()).length;
   return (
-    <details className="rounded-xl border-2 border-border bg-card p-3" open>
+    <details className="rounded-xl border-2 border-border bg-card p-3">
       <summary className="min-h-12 cursor-pointer py-2 text-lg font-bold">Cobertura por estado (publicados)</summary>
       <div className="space-y-3 pt-2">
         {REGIONS.map((r) => {
