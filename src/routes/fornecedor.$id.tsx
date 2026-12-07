@@ -40,7 +40,7 @@ function SupplierPage() {
   const phones = contacts.map[s.id] ?? [];
   const wa = phones.find((p) => p.whatsapp)?.number;
 
-  const place = [s.city && s.state ? `${s.city}/${s.state}` : s.city || s.state, s.address].filter(Boolean).join(" · ");
+  const place = s.city && s.state ? `${s.city}/${s.state}` : s.city || s.state;
   const first = phones[0];
   const message = s.category === "importacao" ? supplierMessageEn : supplierMessage;
   const share = async () => {
@@ -72,7 +72,7 @@ function SupplierPage() {
         <div className="grid size-24 place-items-center overflow-hidden rounded-full border-4 border-background bg-secondary text-3xl font-bold text-primary shadow">
           {s.photos[0] ? <img src={s.photos[0]} alt="" className="size-full bg-white object-contain p-1" /> : s.name.slice(0, 1).toUpperCase()}
         </div>
-        <h1 className="mt-2 text-3xl font-bold">{s.name}</h1>
+        <h1 className="mt-2 text-2xl leading-tight font-bold">{s.name}</h1>
         {loggedIn && first && <p className="text-xl text-muted-foreground">{formatPhone(first.number)}</p>}
         {place && <p className="text-muted-foreground">{place}</p>}
       </div>
@@ -83,7 +83,7 @@ function SupplierPage() {
             to="/entrar"
             className="flex min-h-[76px] flex-[2] flex-col items-center justify-center gap-1 rounded-xl bg-primary px-1 text-sm font-bold text-primary-foreground"
           >
-            <Lock className="size-6" aria-hidden /> Entre para ver o contato
+            <Lock className="size-6" aria-hidden /> Ver contato
           </Link>
         ) : wa ? (
           <a
@@ -110,7 +110,8 @@ function SupplierPage() {
       </div>
 
       <Block>
-        <Line icon={Tag} label="Categorias" value={[categoryLabel(s.category), ...s.subcategories].filter(Boolean).join(", ")} />
+        <Line icon={Tag} label="Categorias" value={[categoryLabel(s.category), ...s.subcategories.slice(0, 3)].filter(Boolean).join(", ")} />
+        {s.address && <Line icon={MapPin} label="Endereço" value={s.address} />}
         {s.description && <Line icon={AlignLeft} label="Sobre" value={s.description} multiline />}
       </Block>
 

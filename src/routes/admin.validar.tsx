@@ -141,7 +141,7 @@ function Validate() {
             {noNumber.length > 0 && (
               <AlertDialog>
                 <AlertDialogTrigger className="min-h-11 rounded-lg border-2 border-primary px-3 font-bold text-primary">
-                  Ocultar os {noNumber.length} sem nenhum número válido
+                  Ocultar {noNumber.length === 1 ? "o fornecedor" : `os ${noNumber.length} fornecedores`} sem número válido
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
