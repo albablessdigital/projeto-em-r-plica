@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useContacts } from "@/hooks/use-contacts";
+import { CategoryArt } from "@/components/CategoryArt";
 import { SupplierCard } from "@/components/SupplierCard";
 import { ErrorState, Loading } from "@/components/States";
 import { useSaved } from "@/hooks/use-saved";
@@ -27,7 +28,9 @@ function SavedPage() {
       {query.isError && <ErrorState onRetry={() => void query.refetch()} />}
       {empty && (
         <div className="space-y-4">
-          <p className="text-lg">Você ainda não salvou nenhum fornecedor.</p>
+          <CategoryArt category="armacoes" className="aspect-[2/1] w-full rounded-2xl p-3" />
+          <p className="text-lg font-bold">Você ainda não salvou nenhum fornecedor.</p>
+          <p className="text-lg text-muted-foreground">Toque em "Salvar" no perfil do fornecedor para guardar aqui.</p>
           <Link to="/" className="flex min-h-[60px] items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
             Procurar fornecedores
           </Link>

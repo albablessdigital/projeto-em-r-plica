@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AjudaRouteImport } from './routes/ajuda'
 import { Route as EntrarRouteImport } from './routes/entrar'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SalvosRouteImport } from './routes/salvos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
@@ -39,6 +40,11 @@ const AjudaRoute = AjudaRouteImport.update({
 const EntrarRoute = EntrarRouteImport.update({
   id: '/entrar',
   path: '/entrar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SalvosRoute = SalvosRouteImport.update({
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/ajuda': typeof AjudaRoute
   '/entrar': typeof EntrarRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/validar': typeof AdminValidarRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ajuda': typeof AjudaRoute
   '/entrar': typeof EntrarRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/validar': typeof AdminValidarRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/ajuda': typeof AjudaRoute
   '/entrar': typeof EntrarRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/validar': typeof AdminValidarRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/ajuda'
     | '/entrar'
+    | '/privacidade'
     | '/salvos'
     | '/admin/importar'
     | '/admin/validar'
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ajuda'
     | '/entrar'
+    | '/privacidade'
     | '/salvos'
     | '/admin/importar'
     | '/admin/validar'
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/ajuda'
     | '/entrar'
+    | '/privacidade'
     | '/salvos'
     | '/admin/importar'
     | '/admin/validar'
@@ -162,6 +174,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AjudaRoute: typeof AjudaRoute
   EntrarRoute: typeof EntrarRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   SalvosRoute: typeof SalvosRoute
   CategoriaIdRoute: typeof CategoriaIdRoute
   FornecedorIdRoute: typeof FornecedorIdRoute
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       path: '/entrar'
       fullPath: '/entrar'
       preLoaderRoute: typeof EntrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/salvos': {
@@ -270,6 +290,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AjudaRoute: AjudaRoute,
   EntrarRoute: EntrarRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   SalvosRoute: SalvosRoute,
   CategoriaIdRoute: CategoriaIdRoute,
   FornecedorIdRoute: FornecedorIdRoute,

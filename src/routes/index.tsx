@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { categories } from "@/data/categories";
 import { allQuery, searchQuery } from "@/lib/supplier-queries";
 import { placeText } from "@/lib/supplier-model";
@@ -19,10 +19,11 @@ function Index() {
   const [query, setQuery] = useState("");
   const debounced = useDebounced(query.trim(), 350);
   const search = useQuery(searchQuery(debounced));
-  const all = useQuery(allQuery());
+  const all = useInfiniteQuery(allQuery());
+  const items = all.data?.pages.flatMap((p) => p.items) ?? [];
   const results = search.data ?? [];
   const searching = query.trim() !== "";
-  const contacts = useContacts((all.data ?? []).map((s) => s.id));
+  const contacts = useContacts(items.map((s) => s.id));
 
   return (
     <div className="space-y-5">
@@ -86,15 +87,25 @@ function Index() {
         <section aria-live="polite">
           {all.isPending && <p className="py-2">Carregando...</p>}
           {all.isError && <p className="py-2">Não deu para carregar. Confira sua internet.</p>}
-          {all.isSuccess && all.data.length === 0 && <p className="py-2 text-lg">Ainda não temos fornecedores aqui. Volte em breve.</p>}
-          {all.isSuccess && all.data.length > 0 && (
+          {all.isSuccess && items.length === 0 && <p className="py-2 text-lg">Ainda não temos fornecedores aqui. Volte em breve.</p>}
+          {items.length > 0 && (
             <ul className="space-y-4">
-              {all.data.map((s) => (
+              {items.map((s) => (
                 <li key={s.id}>
                   <SupplierCard supplier={s} phones={contacts.loggedIn ? (contacts.map[s.id] ?? []) : undefined} />
                 </li>
               ))}
             </ul>
+          )}
+          {all.hasNextPage && (
+            <button
+              type="button"
+              onClick={() => void all.fetchNextPage()}
+              disabled={all.isFetchingNextPage}
+              className="mt-4 flex min-h-14 w-full items-center justify-center rounded-xl border-2 border-primary text-lg font-bold text-primary disabled:opacity-60"
+            >
+              {all.isFetchingNextPage ? "Carregando..." : "Ver mais fornecedores"}
+            </button>
           )}
         </section>
       )}

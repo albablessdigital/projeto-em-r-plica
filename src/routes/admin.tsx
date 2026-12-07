@@ -57,7 +57,7 @@ function AdminLayout() {
   return (
     <div className="space-y-6">
       <Toaster richColors position="top-center" />
-      <nav className="flex flex-wrap items-center gap-2 border-b-2 border-border pb-3">
+      <nav className="flex flex-wrap items-center gap-1 border-b border-border pb-3">
         <Link to="/admin" activeOptions={{ exact: true }} className="flex min-h-12 items-center rounded-lg px-3 font-bold data-[status=active]:bg-secondary">Fornecedores</Link>
         <Link to="/admin/validar" className="flex min-h-12 items-center rounded-lg px-3 font-bold data-[status=active]:bg-secondary">Validar contatos</Link>
         <Link to="/admin/importar" className="flex min-h-12 items-center rounded-lg px-3 font-bold data-[status=active]:bg-secondary">Importar CSV</Link>

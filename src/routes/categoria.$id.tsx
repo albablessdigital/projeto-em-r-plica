@@ -1,7 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import { categoryLabel } from "@/data/categories";
+import { useState } from "react";
+import { ArrowLeft, Search } from "lucide-react";
+import { categoryLabel, normalizeText } from "@/data/categories";
 import { useContacts } from "@/hooks/use-contacts";
 import { SupplierCard } from "@/components/SupplierCard";
 import { ErrorState, Loading } from "@/components/States";
@@ -26,18 +27,39 @@ function CategoryPage() {
   const { id } = Route.useParams();
   const { label } = Route.useLoaderData();
   const { data: list } = useSuspenseQuery(categoryQuery(id));
-  const contacts = useContacts(list.map((s) => s.id));
+  const [text, setText] = useState("");
+  const t = normalizeText(text);
+  const shown = t ? list.filter((s) => normalizeText(`${s.name} ${s.city} ${s.state}`).includes(t)) : list;
+  const contacts = useContacts(shown.map((s) => s.id));
   return (
     <div className="space-y-5">
       <Link to="/" className="inline-flex min-h-12 items-center gap-2 text-lg font-bold text-primary">
         <ArrowLeft className="size-6" aria-hidden /> Voltar
       </Link>
-      <h1 className="text-3xl font-bold">{label}</h1>
+      <div>
+        <h1 className="text-3xl font-bold">{label}</h1>
+        {list.length > 0 && <p className="text-lg text-muted-foreground">{list.length} {list.length === 1 ? "fornecedor" : "fornecedores"}</p>}
+      </div>
+      {list.length > 6 && (
+        <div className="relative">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-6 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <input
+            type="search"
+            aria-label={`Procurar em ${label}`}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Procurar por nome ou cidade"
+            className="min-h-14 w-full rounded-xl border-2 border-border bg-card pr-3 pl-11 text-lg outline-hidden focus:border-primary"
+          />
+        </div>
+      )}
       {list.length === 0 ? (
         <p className="text-lg">Ainda não temos fornecedores aqui. Volte em breve.</p>
+      ) : shown.length === 0 ? (
+        <p className="text-lg">Nenhum fornecedor encontrado.</p>
       ) : (
         <ul className="space-y-4">
-          {list.map((s) => (
+          {shown.map((s) => (
             <li key={s.id}>
               <SupplierCard supplier={s} phones={contacts.loggedIn ? (contacts.map[s.id] ?? []) : undefined} />
             </li>
