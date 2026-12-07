@@ -59,6 +59,7 @@ function AdminList() {
           Novo fornecedor
         </Link>
       </div>
+      <Coverage suppliers={(q.data ?? []).filter((s) => s.published)} />
       {cleanHidden.length > 0 && (
         <AlertDialog>
           <AlertDialogTrigger className="min-h-12 rounded-xl bg-whatsapp px-4 font-bold text-whatsapp-foreground">
@@ -126,5 +127,47 @@ function AdminList() {
         </ul>
       )}
     </div>
+  );
+}
+
+const REGIONS: { name: string; ufs: string[] }[] = [
+  { name: "Nordeste", ufs: ["MA", "PI", "CE", "RN", "PB", "PE", "AL", "SE", "BA"] },
+  { name: "Sudeste", ufs: ["SP", "RJ", "MG", "ES"] },
+  { name: "Sul", ufs: ["PR", "SC", "RS"] },
+  { name: "Centro-Oeste", ufs: ["DF", "GO", "MT", "MS"] },
+  { name: "Norte", ufs: ["AM", "PA", "AC", "RO", "RR", "AP", "TO"] },
+];
+
+/** Quantos fornecedores publicados existem por estado, para ver onde falta cobertura. */
+function Coverage({ suppliers }: { suppliers: { state: string }[] }) {
+  const count = (uf: string) => suppliers.filter((s) => s.state.trim().toUpperCase() === uf).length;
+  const abroad = suppliers.filter((s) => !s.state.trim()).length;
+  return (
+    <details className="rounded-xl border-2 border-border bg-card p-3" open>
+      <summary className="min-h-12 cursor-pointer py-2 text-lg font-bold">Cobertura por estado (publicados)</summary>
+      <div className="space-y-3 pt-2">
+        {REGIONS.map((r) => {
+          const total = r.ufs.reduce((n, uf) => n + count(uf), 0);
+          return (
+            <div key={r.name}>
+              <p className="font-bold">
+                {r.name} <span className="font-normal text-muted-foreground">({total})</span>
+              </p>
+              <ul className="mt-1 flex flex-wrap gap-2">
+                {r.ufs.map((uf) => {
+                  const n = count(uf);
+                  return (
+                    <li key={uf} className={`rounded-full border-2 px-3 py-1 text-sm font-bold ${n === 0 ? "border-destructive text-destructive" : "border-border"}`}>
+                      {uf} {n}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+        <p className="text-sm text-muted-foreground">Fora do Brasil ou sem estado: {abroad}. Em vermelho: estados sem nenhum fornecedor.</p>
+      </div>
+    </details>
   );
 }
