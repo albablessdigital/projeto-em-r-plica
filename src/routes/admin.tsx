@@ -60,8 +60,8 @@ function AdminLayout() {
       <nav className="flex flex-col gap-1 border-b border-border pb-2 sm:flex-row sm:items-center">
         <div className="-mx-1 flex gap-1 overflow-x-auto px-1">
           <Link to="/admin" activeOptions={{ exact: true }} className="flex min-h-12 shrink-0 items-center rounded-lg px-3 font-bold whitespace-nowrap data-[status=active]:bg-secondary">Fornecedores</Link>
-          <Link to="/admin/validar" className="flex min-h-12 shrink-0 items-center rounded-lg px-3 font-bold whitespace-nowrap data-[status=active]:bg-secondary">Validar contatos</Link>
-          <Link to="/admin/importar" className="flex min-h-12 shrink-0 items-center rounded-lg px-3 font-bold whitespace-nowrap data-[status=active]:bg-secondary">Importar CSV</Link>
+          <Link to="/admin/validar" className="flex min-h-12 shrink-0 items-center rounded-lg px-3 font-bold whitespace-nowrap data-[status=active]:bg-secondary">Validar</Link>
+          <Link to="/admin/importar" className="flex min-h-12 shrink-0 items-center rounded-lg px-3 font-bold whitespace-nowrap data-[status=active]:bg-secondary">Importar</Link>
         </div>
         <div className="flex items-center justify-between gap-2 sm:ml-auto">
           <span className="truncate text-sm text-muted-foreground">{state.user.email}</span>
