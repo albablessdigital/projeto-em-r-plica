@@ -22,7 +22,12 @@ export interface Place {
 
 // Endereço e mapa também só saem para quem entrou.
 export async function fetchPlace(id: string): Promise<Place> {
-  const { data, error } = await supabase.from("suppliers").select("address,maps_url").eq("id", id).maybeSingle();
+  const { data, error } = await supabase
+    .from("supplier_places" as never)
+    .select("address,maps_url")
+    .eq("supplier_id", id)
+    .maybeSingle();
   if (error) throw error;
-  return { address: data?.address ?? "", mapsUrl: data?.maps_url ?? null };
+  const row = data as { address: string; maps_url: string | null } | null;
+  return { address: row?.address ?? "", mapsUrl: row?.maps_url ?? null };
 }

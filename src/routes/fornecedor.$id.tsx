@@ -39,6 +39,7 @@ function SupplierPage() {
   const [zoom, setZoom] = useState<string | null>(null);
   const contacts = useContacts([s.id]);
   const loggedIn = contacts.loggedIn;
+  const needsPayment = contacts.needsPayment;
   const placeInfo = usePlace(s.id);
   const phones = contacts.map[s.id] ?? [];
   const wa = phones.find((p) => p.whatsapp)?.number;
@@ -92,7 +93,7 @@ function SupplierPage() {
             to="/entrar"
             className="flex min-h-[76px] flex-[2] flex-col items-center justify-center gap-1 rounded-xl bg-primary px-1 text-sm font-bold text-primary-foreground"
           >
-            <Lock className="size-6" aria-hidden /> Ver contato
+            <Lock className="size-6" aria-hidden /> {needsPayment ? "Liberar contato" : "Ver contato"}
           </Link>
         ) : wa ? (
           <a
@@ -156,9 +157,15 @@ function SupplierPage() {
           <div className="space-y-3 px-4 py-3">
             <p className="flex items-start gap-3 text-lg">
               <Lock className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
-              O endereço, os telefones e o WhatsApp ficam liberados depois que você entra.
+              O endereço, os telefones e o WhatsApp ficam liberados depois que você entra e ativa a conta.
             </p>
-            <GoogleButton redirectTo={`/fornecedor/${s.id}`} label="Entrar com Google para ver" />
+            {needsPayment ? (
+              <Link to="/entrar" className="flex min-h-[60px] items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
+                Liberar acesso por R$ 47,90
+              </Link>
+            ) : (
+              <GoogleButton redirectTo={`/fornecedor/${s.id}`} label="Entrar com Google para ver" />
+            )}
           </div>
         ) : phones.length === 0 ? (
           <p className="px-4 py-3 text-lg text-muted-foreground">Sem contato cadastrado.</p>

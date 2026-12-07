@@ -7,6 +7,9 @@ import { allQuery, searchQuery } from "@/lib/supplier-queries";
 import { placeText } from "@/lib/supplier-model";
 import { useDebounced } from "@/hooks/use-debounced";
 import { useContacts } from "@/hooks/use-contacts";
+import { useAccess } from "@/hooks/use-access";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { SupplierCard } from "@/components/SupplierCard";
 import { pageHead } from "@/lib/head";
 
@@ -24,6 +27,15 @@ function Index() {
   const results = search.data ?? [];
   const searching = query.trim() !== "";
   const contacts = useContacts(items.map((s) => s.id));
+  // Primeira visita de quem não entrou: mostra a tela de boas-vindas uma vez.
+  const { user } = useAccess();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (user !== null) return;
+    try {
+      if (!localStorage.getItem("ox-welcome")) void navigate({ to: "/entrar", replace: true });
+    } catch { /* sem armazenamento */ }
+  }, [user, navigate]);
 
   return (
     <div className="space-y-5">

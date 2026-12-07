@@ -8,18 +8,33 @@ export type AdminSupplier = Tables<"suppliers"> & {
   supplier_notes: Pick<Tables<"supplier_notes">, "pending" | "contact_status" | "contact_date" | "notes"> | null;
 };
 
-const SELECT = "*,supplier_phones(number,is_whatsapp,position),supplier_notes(pending,contact_status,contact_date,notes)";
+const SELECT = "*,supplier_phones(number,is_whatsapp,position),supplier_notes(pending,contact_status,contact_date,notes),supplier_places(address,maps_url)";
+
+// Endereço e mapa ficam em supplier_places (trava de pagamento). Aqui voltam para o formato antigo.
+type Place = { address: string; maps_url: string | null };
+function withPlace<T extends { address: string; maps_url: string | null }>(row: T): T {
+  const raw = (row as unknown as { supplier_places?: Place | Place[] | null }).supplier_places;
+  const p = Array.isArray(raw) ? raw[0] : raw;
+  return { ...row, address: p?.address ?? "", maps_url: p?.maps_url ?? null };
+}
+
+async function savePlace(id: string, address: string, maps_url: string | null) {
+  const { error } = await supabase
+    .from("supplier_places" as never)
+    .upsert({ supplier_id: id, address, maps_url } as never, { onConflict: "supplier_id" });
+  if (error) throw error;
+}
 
 export async function listAdminSuppliers(): Promise<AdminSupplier[]> {
   const { data, error } = await supabase.from("suppliers").select(SELECT).order("display_order").order("name");
   if (error) throw error;
-  return data as unknown as AdminSupplier[];
+  return (data as unknown as AdminSupplier[]).map(withPlace);
 }
 
 export async function getAdminSupplier(id: string): Promise<AdminSupplier | null> {
   const { data, error } = await supabase.from("suppliers").select(SELECT).eq("id", id).maybeSingle();
   if (error) throw error;
-  return data as unknown as AdminSupplier | null;
+  return data ? withPlace(data as unknown as AdminSupplier) : null;
 }
 
 export async function setPublished(id: string, published: boolean) {
@@ -50,8 +65,10 @@ export async function saveSupplier(input: SupplierInput, originalId?: string) {
     const { error } = await supabase.from("suppliers").update({ id: supplier.id }).eq("id", originalId);
     if (error) throw error;
   }
-  const { error } = await supabase.from("suppliers").upsert(supplier, { onConflict: "id" });
+  const { address, maps_url, ...base } = supplier;
+  const { error } = await supabase.from("suppliers").upsert({ ...base, address: "", maps_url: null }, { onConflict: "id" });
   if (error) throw error;
+  await savePlace(supplier.id, address ?? "", maps_url ?? null);
   await replacePhones(supplier.id, phones);
   const { error: nErr } = await supabase.from("supplier_notes").upsert({ supplier_id: supplier.id, ...notes });
   if (nErr) throw nErr;
@@ -70,9 +87,10 @@ async function replacePhones(id: string, phones: { number: string; is_whatsapp: 
 
 // Importação: reimportar o mesmo id atualiza; tudo entra como não publicado.
 export async function importSupplier(item: ImportedSupplier) {
-  const { phones, pending, ...rest } = item;
-  const { error } = await supabase.from("suppliers").upsert({ ...rest, payment_methods: rest.payment_methods as never, published: false }, { onConflict: "id" });
+  const { phones, pending, address, maps_url, ...rest } = item;
+  const { error } = await supabase.from("suppliers").upsert({ ...rest, address: "", maps_url: null, payment_methods: rest.payment_methods as never, published: false }, { onConflict: "id" });
   if (error) throw error;
+  await savePlace(item.id, address, maps_url);
   await replacePhones(item.id, phones);
   const { error: nErr } = await supabase.from("supplier_notes").upsert({ supplier_id: item.id, pending });
   if (nErr) throw nErr;

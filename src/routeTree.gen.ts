@@ -18,6 +18,7 @@ import { Route as SalvosRouteImport } from './routes/salvos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminValidarRouteImport } from './routes/admin.validar'
+import { Route as ApiAsaasWebhookRouteImport } from './routes/api/asaas-webhook'
 import { Route as CategoriaIdRouteImport } from './routes/categoria.$id'
 import { Route as FornecedorIdRouteImport } from './routes/fornecedor.$id'
 import { Route as AdminFornecedorIdRouteImport } from './routes/admin.fornecedor.$id'
@@ -67,6 +68,11 @@ const AdminValidarRoute = AdminValidarRouteImport.update({
   path: '/validar',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiAsaasWebhookRoute = ApiAsaasWebhookRouteImport.update({
+  id: '/api/asaas-webhook',
+  path: '/api/asaas-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategoriaIdRoute = CategoriaIdRouteImport.update({
   id: '/categoria/$id',
   path: '/categoria/$id',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/validar': typeof AdminValidarRoute
+  '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -105,6 +112,7 @@ export interface FileRoutesByTo {
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/validar': typeof AdminValidarRoute
+  '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin': typeof AdminIndexRoute
@@ -120,6 +128,7 @@ export interface FileRoutesById {
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
   '/admin/validar': typeof AdminValidarRoute
+  '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/salvos'
     | '/admin/importar'
     | '/admin/validar'
+    | '/api/asaas-webhook'
     | '/categoria/$id'
     | '/fornecedor/$id'
     | '/admin/'
@@ -149,6 +159,7 @@ export interface FileRouteTypes {
     | '/salvos'
     | '/admin/importar'
     | '/admin/validar'
+    | '/api/asaas-webhook'
     | '/categoria/$id'
     | '/fornecedor/$id'
     | '/admin'
@@ -163,6 +174,7 @@ export interface FileRouteTypes {
     | '/salvos'
     | '/admin/importar'
     | '/admin/validar'
+    | '/api/asaas-webhook'
     | '/categoria/$id'
     | '/fornecedor/$id'
     | '/admin/'
@@ -176,6 +188,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   SalvosRoute: typeof SalvosRoute
+  ApiAsaasWebhookRoute: typeof ApiAsaasWebhookRoute
   CategoriaIdRoute: typeof CategoriaIdRoute
   FornecedorIdRoute: typeof FornecedorIdRoute
 }
@@ -245,6 +258,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminValidarRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/asaas-webhook': {
+      id: '/api/asaas-webhook'
+      path: '/api/asaas-webhook'
+      fullPath: '/api/asaas-webhook'
+      preLoaderRoute: typeof ApiAsaasWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/categoria/$id': {
       id: '/categoria/$id'
       path: '/categoria/$id'
@@ -292,6 +312,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   SalvosRoute: SalvosRoute,
+  ApiAsaasWebhookRoute: ApiAsaasWebhookRoute,
   CategoriaIdRoute: CategoriaIdRoute,
   FornecedorIdRoute: FornecedorIdRoute,
 }
