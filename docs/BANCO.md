@@ -11,4 +11,4 @@ Bucket `supplier-photos`: privado. Visitante e logado só veem fotos de forneced
 
 Todas as tabelas têm RLS ligado. Conferido em 07/12/2026.
 
-Endereço e link do mapa: o app já só os mostra a quem entrou. O bloqueio dentro do banco (retirar essas duas colunas do visitante) depende de rodar o SQL `esconder endereco do visitante.sql`, que a Alba aplica no Lovable Cloud. Enquanto não rodar, alguém que consulte o banco direto ainda consegue ler essas duas colunas.
+Endereço e link do mapa: só quem entrou lê. O bloqueio está no próprio banco (o visitante não tem permissão sobre as colunas `address` e `maps_url` de `suppliers`), aplicado e conferido em 07/12/2026. Ao criar coluna nova em `suppliers`, liberá-la ao visitante com `grant select (coluna) on public.suppliers to anon` se ela for pública.

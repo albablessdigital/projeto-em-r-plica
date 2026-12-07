@@ -11,7 +11,7 @@ Conferido em 07/12/2026 no banco real. ✅ ok · ⚠️ atenção · ➖ não se
 | Contornar login / admin | ✅ ninguém se promove: `user_roles` não aceita escrita pelo app |
 | IDOR (ler dado de outro) | ✅ não há dado privado por usuário; "Salvos" fica no aparelho |
 | API sem login | ✅ só leitura pública de publicados, sem telefone |
-| Permissões de tabela (GRANT) | ⚠️ `anon` e `authenticated` têm permissão ampla; quem protege é só o RLS. Funciona, mas é uma camada só |
+| Permissões de tabela (GRANT) | ⚠️ `authenticated` ainda tem permissão ampla; quem protege é o RLS. O visitante (`anon`) agora só lê as colunas públicas de `suppliers` |
 | Raspagem de telefones | ⚠️ qualquer conta Google lê todos os telefones de publicados. Aceitável agora; antes de cobrar, limitar a quem pagou |
 | Limite de requisições / DDoS | ⚠️ não configurado; depende do Lovable/Supabase |
 | Dependências (supply chain) | ✅ `bun audit` (07/12/2026): o aviso alto (`ws`) foi corrigido. Restam 2 (médio em `esbuild` via drizzle-kit, baixo em `minimatch` via eslint), ambos só de ferramentas de desenvolvimento, que não vão para o app publicado |
