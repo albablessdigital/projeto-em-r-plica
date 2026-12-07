@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useContacts } from "@/hooks/use-contacts";
 import { SupplierCard } from "@/components/SupplierCard";
 import { ErrorState, Loading } from "@/components/States";
 import { useSaved } from "@/hooks/use-saved";
@@ -15,6 +16,7 @@ function SavedPage() {
   const { saved, ready } = useSaved();
   const query = useQuery({ ...savedQuery(saved), enabled: ready && saved.length > 0 });
   const list = query.data ?? [];
+  const contacts = useContacts(list.map((s) => s.id));
   const empty = ready && (saved.length === 0 || (query.isSuccess && list.length === 0));
 
   return (
@@ -34,7 +36,7 @@ function SavedPage() {
       <ul className="space-y-4">
         {list.map((s) => (
           <li key={s.id}>
-            <SupplierCard supplier={s} />
+            <SupplierCard supplier={s} phones={contacts.loggedIn ? (contacts.map[s.id] ?? []) : undefined} />
           </li>
         ))}
       </ul>

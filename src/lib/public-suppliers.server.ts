@@ -18,14 +18,14 @@ export function publicClient() {
 }
 
 export const SUPPLIER_SELECT =
-  "id,name,category,subcategories,city,state,address,description,cover_image_url,gallery_urls,payment_methods,instagram_url,maps_url,minimum_order,delivery_time,ships_nationwide,featured,display_order,supplier_phones(number,is_whatsapp,position)";
+  "id,name,category,subcategories,city,state,address,description,cover_image_url,gallery_urls,payment_methods,instagram_url,maps_url,minimum_order,delivery_time,ships_nationwide,featured,display_order";
 
 type Row = Pick<
   Tables<"suppliers">,
   | "id" | "name" | "category" | "subcategories" | "city" | "state" | "address" | "description"
   | "cover_image_url" | "gallery_urls" | "payment_methods" | "instagram_url" | "maps_url"
   | "minimum_order" | "delivery_time" | "ships_nationwide" | "featured"
-> & { supplier_phones: { number: string; is_whatsapp: boolean; position: number }[] };
+>;
 
 // Fotos ficam num bucket privado: gera links assinados (válidos por 1 dia).
 async function signPhotos(rows: Row[]) {
@@ -57,7 +57,7 @@ export async function toSuppliers(rows: Row[]): Promise<Supplier[]> {
       photos: [...new Set(photos)],
       paymentMethods: paymentList(r.payment_methods),
       featured: r.featured,
-      phones: [...r.supplier_phones].sort((a, b) => a.position - b.position).map((p) => ({ number: p.number, whatsapp: p.is_whatsapp })),
+      phones: [],
     };
     if (r.instagram_url) s.instagramUrl = r.instagram_url;
     if (r.maps_url) s.mapsUrl = r.maps_url;

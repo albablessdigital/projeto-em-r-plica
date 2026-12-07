@@ -5,13 +5,12 @@ import {
   Lock, MessageCircle, Package, Phone, Share2, Tag, Truck, type LucideIcon,
 } from "lucide-react";
 import { categoryLabel } from "@/data/categories";
-import { whatsappNumber } from "@/lib/supplier-model";
 import { supplierQuery } from "@/lib/supplier-queries";
 import { ErrorState, Loading } from "@/components/States";
 import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
-import { useUser } from "@/hooks/use-user";
+import { useContacts } from "@/hooks/use-contacts";
 import { Link } from "@tanstack/react-router";
 import { CategoryArt } from "@/components/CategoryArt";
 import { GoogleButton } from "@/components/GoogleButton";
@@ -35,12 +34,13 @@ function SupplierPage() {
   const router = useRouter();
   const { isSaved, toggle, ready } = useSaved();
   const saved = ready && isSaved(s.id);
-  const wa = whatsappNumber(s);
-  const user = useUser();
-  const loggedIn = !!user;
+  const contacts = useContacts([s.id]);
+  const loggedIn = contacts.loggedIn;
+  const phones = contacts.map[s.id] ?? [];
+  const wa = phones.find((p) => p.whatsapp)?.number;
 
   const place = [s.city && s.state ? `${s.city}/${s.state}` : s.city || s.state, s.address].filter(Boolean).join(" · ");
-  const first = s.phones[0];
+  const first = phones[0];
   const message = s.category === "importacao" ? supplierMessageEn : supplierMessage;
   const share = async () => {
     const url = window.location.href;
@@ -72,12 +72,19 @@ function SupplierPage() {
           {s.photos[0] ? <img src={s.photos[0]} alt="" className="size-full object-cover" /> : s.name.slice(0, 1).toUpperCase()}
         </div>
         <h1 className="mt-2 text-3xl font-bold">{s.name}</h1>
-        {first && <p className="text-xl text-muted-foreground">{formatPhone(first.number)}</p>}
+        {loggedIn && first && <p className="text-xl text-muted-foreground">{formatPhone(first.number)}</p>}
         {place && <p className="text-muted-foreground">{place}</p>}
       </div>
 
       <div className="flex gap-2 px-4 pb-5">
-        {wa ? (
+        {!loggedIn ? (
+          <Link
+            to="/entrar"
+            className="flex min-h-[76px] flex-[2] flex-col items-center justify-center gap-1 rounded-xl bg-primary px-1 text-sm font-bold text-primary-foreground"
+          >
+            <Lock className="size-6" aria-hidden /> Entre para ver o contato
+          </Link>
+        ) : wa ? (
           <a
             href={whatsappLink(wa, message)}
             target="_blank"
@@ -87,7 +94,7 @@ function SupplierPage() {
             <MessageCircle className="size-6" aria-hidden /> WhatsApp
           </a>
         ) : null}
-        {first ? (
+        {loggedIn && first ? (
           <a href={`tel:+${first.number}`} className={action}>
             <Phone className="size-6" aria-hidden /> Ligar
           </a>
@@ -113,43 +120,38 @@ function SupplierPage() {
         <Line icon={CreditCard} label="Paga com" value={s.paymentMethods.length ? s.paymentMethods.join(", ") : ASK} />
       </Block>
 
-      {s.phones.length > 0 && (
-        <Block title="Contatos">
-          {s.phones.map((p, idx) => {
-            const open = loggedIn || idx === 0;
+      <Block title="Contatos">
+        {!loggedIn ? (
+          <div className="space-y-3 px-4 py-3">
+            <p className="flex items-start gap-3 text-lg">
+              <Lock className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
+              Os telefones e WhatsApp ficam liberados depois que você entra.
+            </p>
+            <GoogleButton redirectTo={`/fornecedor/${s.id}`} label="Entrar com Google para ver" />
+          </div>
+        ) : phones.length === 0 ? (
+          <p className="px-4 py-3 text-lg text-muted-foreground">Sem contato cadastrado.</p>
+        ) : (
+          phones.map((p) => {
             const Icon = p.whatsapp ? MessageCircle : Phone;
-            const text = open ? formatPhone(p.number) : maskPhone(p.number);
-            const inner = (
-              <>
+            return (
+              <a
+                key={p.number}
+                href={p.whatsapp ? whatsappLink(p.number, message) : `tel:+${p.number}`}
+                target={p.whatsapp ? "_blank" : undefined}
+                rel="noreferrer"
+                className="flex min-h-14 items-center gap-4 px-4 py-2"
+              >
                 <Icon className="size-6 shrink-0 text-muted-foreground" aria-hidden />
-                <span className="flex-1">
-                  <span className="block text-lg font-bold">{text}</span>
+                <span>
+                  <span className="block text-lg font-bold">{formatPhone(p.number)}</span>
                   <span className="block text-sm text-muted-foreground">{p.whatsapp ? "WhatsApp" : "Telefone"}</span>
                 </span>
-                {!open && (
-                  <span className="inline-flex items-center gap-1 text-sm font-bold text-primary">
-                    <Lock className="size-5" aria-hidden /> Entre
-                  </span>
-                )}
-              </>
-            );
-            return open ? (
-              <a key={p.number} href={p.whatsapp ? whatsappLink(p.number, message) : `tel:+${p.number}`} target={p.whatsapp ? "_blank" : undefined} rel="noreferrer" className="flex min-h-14 items-center gap-4 px-4 py-2">
-                {inner}
               </a>
-            ) : (
-              <Link key={p.number} to="/entrar" className="flex min-h-14 items-center gap-4 px-4 py-2">
-                {inner}
-              </Link>
             );
-          })}
-          {!loggedIn && s.phones.length > 1 && (
-            <div className="px-4 pt-2 pb-1">
-              <GoogleButton redirectTo={`/fornecedor/${s.id}`} label="Entrar com Google para ver tudo" />
-            </div>
-          )}
-        </Block>
-      )}
+          })
+        )}
+      </Block>
 
       {s.photos.length > 1 && (
         <Block title={`Fotos do catálogo (${s.photos.length})`}>
@@ -197,11 +199,6 @@ function formatPhone(n: string) {
   const ddd = br.slice(0, 2);
   const rest = br.slice(2);
   return `(${ddd}) ${rest.length === 9 ? `${rest.slice(0, 5)}-${rest.slice(5)}` : `${rest.slice(0, 4)}-${rest.slice(4)}`}`;
-}
-
-function maskPhone(n: string) {
-  const f = formatPhone(n);
-  return f.replace(/\d(?=[^]*\d{2}$)/g, "•");
 }
 
 function Block({ title, children }: { title?: string; children: React.ReactNode }) {

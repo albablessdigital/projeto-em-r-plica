@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import { MessageCircle } from "lucide-react";
+import { Lock, MessageCircle } from "lucide-react";
 import { CategoryArt } from "@/components/CategoryArt";
 import { categoryLabel } from "@/data/categories";
-import { placeText, whatsappNumber, type Supplier } from "@/lib/supplier-model";
+import { placeText, type Phone, type Supplier } from "@/lib/supplier-model";
 import { supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 
-export function SupplierCard({ supplier }: { supplier: Supplier }) {
-  const wa = whatsappNumber(supplier);
+// phones: undefined = visitante (contato travado); lista = quem entrou.
+export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?: Phone[] | undefined }) {
+  const wa = phones?.find((p) => p.whatsapp)?.number;
   const place = placeText(supplier);
+  const locked = phones === undefined;
   return (
     <article className="overflow-hidden rounded-xl border border-border bg-card">
       <Link to="/fornecedor/$id" params={{ id: supplier.id }} className="block">
@@ -37,7 +39,15 @@ export function SupplierCard({ supplier }: { supplier: Supplier }) {
         >
           Ver fornecedor
         </Link>
-        {wa && (
+        {locked ? (
+          <Link
+            to="/entrar"
+            aria-label="Entre para ver o contato"
+            className="grid min-h-14 w-16 place-items-center rounded-xl border-2 border-primary text-primary"
+          >
+            <Lock className="size-6" aria-hidden />
+          </Link>
+        ) : wa ? (
           <a
             href={whatsappLink(wa, supplier.category === "importacao" ? supplierMessageEn : supplierMessage)}
             target="_blank"
@@ -47,7 +57,7 @@ export function SupplierCard({ supplier }: { supplier: Supplier }) {
           >
             <MessageCircle className="size-7" aria-hidden />
           </a>
-        )}
+        ) : null}
       </div>
     </article>
   );

@@ -6,6 +6,7 @@ import { categories } from "@/data/categories";
 import { allQuery, searchQuery } from "@/lib/supplier-queries";
 import { placeText } from "@/lib/supplier-model";
 import { useDebounced } from "@/hooks/use-debounced";
+import { useContacts } from "@/hooks/use-contacts";
 import { SupplierCard } from "@/components/SupplierCard";
 import { pageHead } from "@/lib/head";
 
@@ -21,6 +22,7 @@ function Index() {
   const all = useQuery(allQuery());
   const results = search.data ?? [];
   const searching = query.trim() !== "";
+  const contacts = useContacts((all.data ?? []).map((s) => s.id));
 
   return (
     <div className="space-y-5">
@@ -89,7 +91,7 @@ function Index() {
             <ul className="space-y-4">
               {all.data.map((s) => (
                 <li key={s.id}>
-                  <SupplierCard supplier={s} />
+                  <SupplierCard supplier={s} phones={contacts.loggedIn ? (contacts.map[s.id] ?? []) : undefined} />
                 </li>
               ))}
             </ul>
