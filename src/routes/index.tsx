@@ -1,11 +1,12 @@
-import { placeText } from "@/lib/supplier-model";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Glasses, Sun, Eye, Package, Stamp, Cog, Ship, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { categories, type CategoryId } from "@/data/categories";
-import { searchQuery } from "@/lib/supplier-queries";
+import { categories } from "@/data/categories";
+import { allQuery, searchQuery } from "@/lib/supplier-queries";
+import { placeText } from "@/lib/supplier-model";
 import { useDebounced } from "@/hooks/use-debounced";
+import { SupplierCard } from "@/components/SupplierCard";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/")({
@@ -13,58 +14,23 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const icons: Record<CategoryId, typeof Glasses> = {
-  armacoes: Glasses,
-  solares: Sun,
-  lentes: Eye,
-  acessorios: Package,
-  gravacao: Stamp,
-  maquinas: Cog,
-  importacao: Ship,
-};
-
 function Index() {
   const [query, setQuery] = useState("");
   const debounced = useDebounced(query.trim(), 350);
   const search = useQuery(searchQuery(debounced));
+  const all = useQuery(allQuery());
   const results = search.data ?? [];
-  const grid = categories.filter((c) => c.id !== "importacao");
+  const searching = query.trim() !== "";
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold">O que você precisa?</h1>
+    <div className="space-y-5">
+      <div className="space-y-1">
+        <h1 className="text-3xl leading-tight font-bold">Fornecedores para a sua ótica</h1>
+        <p className="text-lg text-muted-foreground">Armações, lentes, solares e mais. Toque e chame no WhatsApp.</p>
+      </div>
 
-      <ul className="grid grid-cols-2 gap-3">
-        {grid.map((c) => {
-          const Icon = icons[c.id];
-          return (
-            <li key={c.id}>
-              <Link
-                to="/categoria/$id"
-                params={{ id: c.id }}
-                className="flex h-full min-h-32 flex-col items-center justify-center gap-2 rounded-xl border-2 border-border bg-card p-3 text-center text-lg font-bold leading-tight active:bg-muted"
-              >
-                <Icon className="size-10 text-primary" aria-hidden />
-                {c.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-
-      <Link
-        to="/categoria/$id"
-        params={{ id: "importacao" }}
-        className="flex min-h-[60px] items-center justify-center gap-3 rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground"
-      >
-        <Ship className="size-7" aria-hidden />
-        Importar da China
-      </Link>
-
-      <div className="space-y-2">
-        <label htmlFor="busca" className="block text-lg font-bold">
-          Procurar pelo nome
-        </label>
+      <div>
+        <label htmlFor="busca" className="sr-only">Procurar fornecedor</label>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-6 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input
@@ -72,34 +38,64 @@ function Index() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Digite o nome"
-            className="min-h-14 w-full rounded-xl border-2 border-input bg-card pr-3 pl-11 text-lg outline-hidden focus:border-primary"
+            placeholder="Procurar fornecedor"
+            className="min-h-14 w-full rounded-xl border-2 border-border bg-card pr-3 pl-11 text-lg outline-hidden focus:border-primary"
           />
         </div>
-        {query.trim() !== "" && (
-          <ul className="space-y-2" aria-live="polite">
-            {(search.isFetching || debounced !== query.trim()) && <li className="py-2">Procurando...</li>}
-            {search.isError && <li className="py-2">Não deu para procurar. Confira sua internet.</li>}
-            {search.isSuccess && debounced === query.trim() && !search.isFetching && results.length === 0 && (
-              <li className="py-2">Nenhum fornecedor com esse nome.</li>
-            )}
-            {results.map((s) => (
-              <li key={s.id}>
-                <Link
-                  to="/fornecedor/$id"
-                  params={{ id: s.id }}
-                  className="flex min-h-14 flex-col justify-center rounded-xl border-2 border-border bg-card px-4 py-2"
-                >
-                  <span className="font-bold">{s.name}</span>
-                  <span className="text-muted-foreground">
-                    {placeText(s)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
+
+      <nav aria-label="Categorias">
+        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+          {categories.map((c) => (
+            <li key={c.id} className="shrink-0">
+              <Link
+                to="/categoria/$id"
+                params={{ id: c.id }}
+                className="flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-base font-bold whitespace-nowrap active:bg-secondary"
+              >
+                {c.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {searching ? (
+        <ul className="space-y-2" aria-live="polite">
+          {(search.isFetching || debounced !== query.trim()) && <li className="py-2">Procurando...</li>}
+          {search.isError && <li className="py-2">Não deu para procurar. Confira sua internet.</li>}
+          {search.isSuccess && debounced === query.trim() && !search.isFetching && results.length === 0 && (
+            <li className="py-2">Nenhum fornecedor com esse nome.</li>
+          )}
+          {results.map((s) => (
+            <li key={s.id}>
+              <Link
+                to="/fornecedor/$id"
+                params={{ id: s.id }}
+                className="flex min-h-14 flex-col justify-center rounded-xl border border-border bg-card px-4 py-2"
+              >
+                <span className="font-bold">{s.name}</span>
+                <span className="text-muted-foreground">{placeText(s)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <section aria-live="polite">
+          {all.isPending && <p className="py-2">Carregando...</p>}
+          {all.isError && <p className="py-2">Não deu para carregar. Confira sua internet.</p>}
+          {all.isSuccess && all.data.length === 0 && <p className="py-2 text-lg">Ainda não temos fornecedores aqui. Volte em breve.</p>}
+          {all.isSuccess && all.data.length > 0 && (
+            <ul className="space-y-4">
+              {all.data.map((s) => (
+                <li key={s.id}>
+                  <SupplierCard supplier={s} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   );
 }

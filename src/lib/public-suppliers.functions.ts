@@ -19,6 +19,19 @@ export const listSuppliersByCategory = createServerFn({ method: "GET" })
     return toSuppliers(rows);
   });
 
+export const listAllSuppliers = createServerFn({ method: "GET" }).handler(async () => {
+  const { data: rows, error } = await publicClient()
+    .from("suppliers")
+    .select(SUPPLIER_SELECT)
+    .eq("published", true)
+    .order("featured", { ascending: false })
+    .order("display_order")
+    .order("name")
+    .limit(60);
+  if (error) throw new Error("Falha ao carregar fornecedores");
+  return toSuppliers(rows);
+});
+
 export const getSupplierById = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ id: z.string().max(200) }).parse(d))
   .handler(async ({ data }) => {

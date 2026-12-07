@@ -1,8 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getSupplierById, listSuppliersByCategory, listSuppliersByIds, searchSuppliersByName } from "./public-suppliers.functions";
+import { getSupplierById, listAllSuppliers, listSuppliersByCategory, listSuppliersByIds, searchSuppliersByName } from "./public-suppliers.functions";
 
 export const categoryQuery = (category: string) =>
   queryOptions({ queryKey: ["suppliers", "category", category], queryFn: () => listSuppliersByCategory({ data: { category } }) });
+
+export const allQuery = () =>
+  queryOptions({ queryKey: ["suppliers", "all"], queryFn: () => listAllSuppliers() });
 
 export const supplierQuery = (id: string) =>
   queryOptions({ queryKey: ["suppliers", "one", id], queryFn: () => getSupplierById({ data: { id } }) });
