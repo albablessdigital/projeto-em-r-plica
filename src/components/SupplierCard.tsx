@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
+import { CategoryArt } from "@/components/CategoryArt";
 import { categoryLabel } from "@/data/categories";
 import { placeText, whatsappNumber, type Supplier } from "@/lib/supplier-model";
 import { supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
@@ -20,9 +21,7 @@ export function SupplierCard({ supplier }: { supplier: Supplier }) {
             className="aspect-[16/9] w-full bg-muted object-cover"
           />
         ) : (
-          <div className="grid aspect-[16/9] w-full place-items-center bg-secondary text-5xl font-bold text-primary" aria-hidden>
-            {supplier.name.slice(0, 1).toUpperCase()}
-          </div>
+          <CategoryArt category={supplier.category} className="aspect-[16/9] w-full p-4" />
         )}
         <div className="space-y-1 px-4 pt-3">
           <p className="text-sm font-bold text-primary">{categoryLabel(supplier.category)}</p>

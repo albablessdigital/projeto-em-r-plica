@@ -13,6 +13,7 @@ import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
 import { useUser } from "@/hooks/use-user";
 import { Link } from "@tanstack/react-router";
+import { CategoryArt } from "@/components/CategoryArt";
 import { GoogleButton } from "@/components/GoogleButton";
 import { pageHead } from "@/lib/head";
 
@@ -63,6 +64,8 @@ function SupplierPage() {
           <ArrowLeft className="size-6" aria-hidden /> Voltar
         </button>
       </div>
+
+      {s.photos.length === 0 && <CategoryArt category={s.category} className="mx-4 mb-4 aspect-[16/7] rounded-xl p-3" />}
 
       <div className="flex flex-col items-center gap-1 px-4 pb-5 text-center">
         <div className="grid size-24 place-items-center overflow-hidden rounded-full border-4 border-background bg-secondary text-3xl font-bold text-primary shadow">
