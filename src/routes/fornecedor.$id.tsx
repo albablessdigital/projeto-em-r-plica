@@ -1,8 +1,9 @@
+import { useState } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   AlignLeft, ArrowLeft, Bookmark, BookmarkCheck, Clock, CreditCard, Flag, Globe, MapPin,
-  Lock, MessageCircle, Package, Phone, Share2, Tag, Truck, type LucideIcon,
+  Lock, MessageCircle, Package, Phone, Share2, Tag, Truck, X, type LucideIcon,
 } from "lucide-react";
 import { categoryLabel } from "@/data/categories";
 import { formatPhone } from "@/lib/supplier-model";
@@ -35,6 +36,7 @@ function SupplierPage() {
   const router = useRouter();
   const { isSaved, toggle, ready } = useSaved();
   const saved = ready && isSaved(s.id);
+  const [zoom, setZoom] = useState<string | null>(null);
   const contacts = useContacts([s.id]);
   const loggedIn = contacts.loggedIn;
   const phones = contacts.map[s.id] ?? [];
@@ -52,6 +54,12 @@ function SupplierPage() {
       /* o cliente cancelou */
     }
   };
+  const conditions: { icon: LucideIcon; label: string; value: string }[] = [
+    { icon: Package, label: "Compra mínima", value: s.minimumOrder ?? ASK },
+    { icon: Truck, label: "Envia para sua cidade", value: shipsText(s) },
+    { icon: Clock, label: "Prazo de entrega", value: s.deliveryTime ?? ASK },
+    { icon: CreditCard, label: "Paga com", value: s.paymentMethods.length ? s.paymentMethods.join(", ") : ASK },
+  ];
   const action = "flex min-h-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-secondary px-1 text-center text-sm font-bold text-foreground";
 
   return (
@@ -109,17 +117,39 @@ function SupplierPage() {
         </button>
       </div>
 
+      {s.photos.length > 1 && (
+        <Block title={`Fotos do catálogo (${s.photos.length})`}>
+          <div className="flex snap-x gap-2 overflow-x-auto px-4 py-2">
+            {s.photos.map((src, i) => (
+              <button key={src + i} type="button" onClick={() => setZoom(src)} className="shrink-0 snap-start" aria-label={`Ampliar foto ${i + 1}`}>
+                <img
+                  src={src}
+                  alt={`Foto ${i + 1} de ${s.name}`}
+                  width={288}
+                  height={288}
+                  loading="lazy"
+                  className="size-36 rounded-lg bg-muted object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        </Block>
+      )}
+
       <Block>
         <Line icon={Tag} label="Categorias" value={[categoryLabel(s.category), ...s.subcategories.slice(0, 3)].filter(Boolean).join(", ")} />
         {s.address && <Line icon={MapPin} label="Endereço" value={s.address} />}
-        {s.description && <Line icon={AlignLeft} label="Sobre" value={s.description} multiline />}
+        {s.description && <About text={s.description} />}
       </Block>
 
-      <Block>
-        <Line icon={Package} label="Compra mínima" value={s.minimumOrder ?? ASK} />
-        <Line icon={Truck} label="Envia para sua cidade" value={shipsText(s)} />
-        <Line icon={Clock} label="Prazo de entrega" value={s.deliveryTime ?? ASK} />
-        <Line icon={CreditCard} label="Paga com" value={s.paymentMethods.length ? s.paymentMethods.join(", ") : ASK} />
+      <Block title="Condições">
+        {conditions.every((c) => c.value === ASK) ? (
+          <p className="px-4 py-3 text-lg text-muted-foreground">
+            Compra mínima, prazo, envio e pagamento: combine direto com o fornecedor.
+          </p>
+        ) : (
+          conditions.map((c) => <Line key={c.label} icon={c.icon} label={c.label} value={c.value} />)
+        )}
       </Block>
 
       <Block title="Contatos">
@@ -155,24 +185,6 @@ function SupplierPage() {
         )}
       </Block>
 
-      {s.photos.length > 1 && (
-        <Block title={`Fotos do catálogo (${s.photos.length})`}>
-          <div className="flex snap-x gap-2 overflow-x-auto px-4 py-1">
-            {s.photos.map((src, i) => (
-              <img
-                key={src + i}
-                src={src}
-                alt={`Foto ${i + 1} de ${s.name}`}
-                width={224}
-                height={224}
-                loading="lazy"
-                className="size-28 shrink-0 snap-start rounded-lg bg-muted object-cover"
-              />
-            ))}
-          </div>
-        </Block>
-      )}
-
       {(s.instagramUrl || s.mapsUrl) && (
         <Block>
           {s.mapsUrl && <LinkLine href={s.mapsUrl} icon={MapPin} text="Ver no mapa" />}
@@ -190,6 +202,34 @@ function SupplierPage() {
           <Flag className="size-6 shrink-0" aria-hidden /> O número mudou ou está errado? Avise
         </a>
       </Block>
+
+      {zoom && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-3" role="dialog" aria-modal="true" onClick={() => setZoom(null)}>
+          <button type="button" onClick={() => setZoom(null)} aria-label="Fechar" className="absolute top-3 right-3 grid size-12 place-items-center rounded-full bg-white text-black">
+            <X className="size-6" aria-hidden />
+          </button>
+          <img src={zoom} alt="" className="max-h-full max-w-full object-contain" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function About({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 220;
+  return (
+    <div className="flex items-start gap-4 px-4 py-3">
+      <AlignLeft className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="min-w-0">
+        <p className={`text-lg whitespace-pre-line ${long && !open ? "line-clamp-4" : ""}`}>{text}</p>
+        {long && (
+          <button type="button" onClick={() => setOpen(!open)} className="min-h-12 text-lg font-bold text-primary">
+            {open ? "Mostrar menos" : "Ler mais"}
+          </button>
+        )}
+        <p className="text-sm text-muted-foreground">Sobre</p>
+      </div>
     </div>
   );
 }
