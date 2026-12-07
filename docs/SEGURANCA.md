@@ -1,0 +1,19 @@
+# Checklist de segurança (antes de publicar)
+
+Conferido em 07/12/2026 no banco real. ✅ ok · ⚠️ atenção · ➖ não se aplica
+
+| Teste | Situação |
+|---|---|
+| RLS ausente | ✅ as 4 tabelas têm RLS |
+| RLS permissivo | ✅ visitante só lê fornecedores publicados; telefones sem política para visitante; notas só admin |
+| Armazenamento público | ✅ bucket privado, fotos por link assinado, só de publicados |
+| Vazamento de segredos / credenciais no código | ✅ só a chave pública no navegador; segredos ficam no Lovable |
+| Contornar login / admin | ✅ ninguém se promove: `user_roles` não aceita escrita pelo app |
+| IDOR (ler dado de outro) | ✅ não há dado privado por usuário; "Salvos" fica no aparelho |
+| API sem login | ✅ só leitura pública de publicados, sem telefone |
+| Permissões de tabela (GRANT) | ⚠️ `anon` e `authenticated` têm permissão ampla; quem protege é só o RLS. Funciona, mas é uma camada só |
+| Raspagem de telefones | ⚠️ qualquer conta Google lê todos os telefones de publicados. Aceitável agora; antes de cobrar, limitar a quem pagou |
+| Limite de requisições / DDoS | ⚠️ não configurado; depende do Lovable/Supabase |
+| Dependências (supply chain) | ⚠️ `bun audit` (07/12/2026): 3 avisos (1 alto em `ws`, 1 médio em `esbuild`, 1 baixo em `minimatch`). Tendem a ser de ferramentas de desenvolvimento; revisar e atualizar antes de publicar |
+| Prompt injection / IA | ➖ o app não usa IA |
+| Cache / middleware | ➖ sem cache de dados autenticados |
