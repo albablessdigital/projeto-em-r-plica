@@ -112,7 +112,7 @@ function SupplierPage() {
           <Share2 className="size-6" aria-hidden /> Compartilhar
         </button>
         <button type="button" onClick={() => toggle(s.id)} aria-pressed={saved} className={action}>
-          {saved ? <BookmarkCheck className="size-6" aria-hidden /> : <Bookmark className="size-6" aria-hidden />}
+          {saved ? <BookmarkCheck key="on" className="pop size-6" aria-hidden /> : <Bookmark key="off" className="size-6" aria-hidden />}
           {saved ? "Salvo" : "Salvar"}
         </button>
       </div>

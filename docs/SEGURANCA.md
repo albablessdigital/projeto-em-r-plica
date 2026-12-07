@@ -14,6 +14,6 @@ Conferido em 07/12/2026 no banco real. ✅ ok · ⚠️ atenção · ➖ não se
 | Permissões de tabela (GRANT) | ⚠️ `anon` e `authenticated` têm permissão ampla; quem protege é só o RLS. Funciona, mas é uma camada só |
 | Raspagem de telefones | ⚠️ qualquer conta Google lê todos os telefones de publicados. Aceitável agora; antes de cobrar, limitar a quem pagou |
 | Limite de requisições / DDoS | ⚠️ não configurado; depende do Lovable/Supabase |
-| Dependências (supply chain) | ⚠️ `bun audit` (07/12/2026): 3 avisos (1 alto em `ws`, 1 médio em `esbuild`, 1 baixo em `minimatch`). Tendem a ser de ferramentas de desenvolvimento; revisar e atualizar antes de publicar |
+| Dependências (supply chain) | ✅ `bun audit` (07/12/2026): o aviso alto (`ws`) foi corrigido. Restam 2 (médio em `esbuild` via drizzle-kit, baixo em `minimatch` via eslint), ambos só de ferramentas de desenvolvimento, que não vão para o app publicado |
 | Prompt injection / IA | ➖ o app não usa IA |
 | Cache / middleware | ➖ sem cache de dados autenticados |

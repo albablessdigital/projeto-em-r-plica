@@ -129,3 +129,40 @@
     color: var(--color-foreground);
   }
 }
+
+/* Microinterações: toque com resposta suave, sem exagero */
+@layer utilities {
+  @keyframes pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+  .pop {
+    animation: pop 0.3s ease-out;
+  }
+}
+
+@layer base {
+  a,
+  button,
+  [role="button"] {
+    transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+  }
+  a:active,
+  button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    a,
+    button {
+      transition: none;
+    }
+    a:active,
+    button:not(:disabled):active {
+      transform: none;
+    }
+    .pop {
+      animation: none;
+    }
+  }
+}
