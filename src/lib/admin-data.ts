@@ -100,3 +100,40 @@ export async function photoUrls(paths: string[]) {
   }
   return paths.map((p) => (isStoredPath(p) ? map.get(p) ?? "" : p));
 }
+
+// Validação de contatos: o resultado de cada número fica em supplier_notes.contact_status (JSON).
+export type PhoneCheck = "ok" | "bad";
+
+export function parseChecks(raw: string | null | undefined): Record<string, PhoneCheck> {
+  if (!raw) return {};
+  try {
+    const v = JSON.parse(raw) as unknown;
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, PhoneCheck>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function markPhone(supplierId: string, number: string, status: PhoneCheck | null) {
+  const { data, error } = await supabase.from("supplier_notes").select("contact_status").eq("supplier_id", supplierId).maybeSingle();
+  if (error) throw error;
+  const checks = parseChecks(data?.contact_status);
+  if (status) checks[number] = status;
+  else delete checks[number];
+  const { error: wErr } = await supabase
+    .from("supplier_notes")
+    .upsert({ supplier_id: supplierId, contact_status: JSON.stringify(checks), contact_date: new Date().toISOString().slice(0, 10) });
+  if (wErr) throw wErr;
+}
+
+export async function removePhone(supplierId: string, number: string) {
+  const { error } = await supabase.from("supplier_phones").delete().eq("supplier_id", supplierId).eq("number", number);
+  if (error) throw error;
+  await markPhone(supplierId, number, null);
+}
+
+export async function hideSuppliers(ids: string[]) {
+  if (!ids.length) return;
+  const { error } = await supabase.from("suppliers").update({ published: false }).in("id", ids);
+  if (error) throw error;
+}

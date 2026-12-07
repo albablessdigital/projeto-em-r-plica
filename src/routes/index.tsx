@@ -26,9 +26,9 @@ function Index() {
 
   return (
     <div className="space-y-5">
-      <div className="space-y-1">
+      <div className="space-y-1 rounded-2xl bg-secondary px-5 py-5">
         <h1 className="text-3xl leading-tight font-bold">Fornecedores para a sua ótica</h1>
-        <p className="text-lg text-muted-foreground">Armações, lentes, solares e mais. Toque e chame no WhatsApp.</p>
+        <p className="text-lg text-muted-foreground">Armações, lentes, solares e mais. Entre e chame direto no WhatsApp.</p>
       </div>
 
       <div>
@@ -53,7 +53,7 @@ function Index() {
               <Link
                 to="/categoria/$id"
                 params={{ id: c.id }}
-                className="flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-base font-bold whitespace-nowrap active:bg-secondary"
+                className="flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-base font-bold whitespace-nowrap shadow-sm active:bg-secondary"
               >
                 {c.label}
               </Link>

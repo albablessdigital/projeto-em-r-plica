@@ -59,6 +59,7 @@ function AdminLayout() {
       <Toaster richColors position="top-center" />
       <nav className="flex flex-wrap items-center gap-2 border-b-2 border-border pb-3">
         <Link to="/admin" activeOptions={{ exact: true }} className="flex min-h-12 items-center rounded-lg px-3 font-bold data-[status=active]:bg-secondary">Fornecedores</Link>
+        <Link to="/admin/validar" className="flex min-h-12 items-center rounded-lg px-3 font-bold data-[status=active]:bg-secondary">Validar contatos</Link>
         <Link to="/admin/importar" className="flex min-h-12 items-center rounded-lg px-3 font-bold data-[status=active]:bg-secondary">Importar CSV</Link>
         <span className="ml-auto truncate text-muted-foreground">{state.user.email}</span>
         <button onClick={signOut} className="min-h-12 rounded-lg px-3 font-bold text-primary">Sair</button>

@@ -11,19 +11,22 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
   const place = placeText(supplier);
   const locked = phones === undefined;
   return (
-    <article className="overflow-hidden rounded-xl border border-border bg-card">
+    <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <Link to="/fornecedor/$id" params={{ id: supplier.id }} className="block">
         {supplier.photos[0] ? (
-          <img
-            src={supplier.photos[0]}
-            alt=""
-            loading="lazy"
-            width={720}
-            height={400}
-            className="aspect-[16/9] w-full bg-muted object-cover"
-          />
+          <div className="relative aspect-[2/1] w-full overflow-hidden bg-secondary">
+            <img src={supplier.photos[0]} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-xl" />
+            <img
+              src={supplier.photos[0]}
+              alt=""
+              loading="lazy"
+              width={720}
+              height={360}
+              className="relative size-full object-contain p-3"
+            />
+          </div>
         ) : (
-          <CategoryArt category={supplier.category} className="aspect-[16/9] w-full p-4" />
+          <CategoryArt category={supplier.category} className="aspect-[2/1] w-full p-3" />
         )}
         <div className="space-y-1 px-4 pt-3">
           <p className="text-sm font-bold text-primary">{categoryLabel(supplier.category)}</p>

@@ -16,6 +16,7 @@ import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as SalvosRouteImport } from './routes/salvos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
+import { Route as AdminValidarRouteImport } from './routes/admin.validar'
 import { Route as CategoriaIdRouteImport } from './routes/categoria.$id'
 import { Route as FornecedorIdRouteImport } from './routes/fornecedor.$id'
 import { Route as AdminFornecedorIdRouteImport } from './routes/admin.fornecedor.$id'
@@ -55,6 +56,11 @@ const AdminImportarRoute = AdminImportarRouteImport.update({
   path: '/importar',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminValidarRoute = AdminValidarRouteImport.update({
+  id: '/validar',
+  path: '/validar',
+  getParentRoute: () => AdminRoute,
+} as any)
 const CategoriaIdRoute = CategoriaIdRouteImport.update({
   id: '/categoria/$id',
   path: '/categoria/$id',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/entrar': typeof EntrarRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
+  '/admin/validar': typeof AdminValidarRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/entrar': typeof EntrarRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
+  '/admin/validar': typeof AdminValidarRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin': typeof AdminIndexRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/entrar': typeof EntrarRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
+  '/admin/validar': typeof AdminValidarRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/salvos'
     | '/admin/importar'
+    | '/admin/validar'
     | '/categoria/$id'
     | '/fornecedor/$id'
     | '/admin/'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/salvos'
     | '/admin/importar'
+    | '/admin/validar'
     | '/categoria/$id'
     | '/fornecedor/$id'
     | '/admin'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/entrar'
     | '/salvos'
     | '/admin/importar'
+    | '/admin/validar'
     | '/categoria/$id'
     | '/fornecedor/$id'
     | '/admin/'
@@ -206,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminImportarRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/validar': {
+      id: '/admin/validar'
+      path: '/validar'
+      fullPath: '/admin/validar'
+      preLoaderRoute: typeof AdminValidarRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/categoria/$id': {
       id: '/categoria/$id'
       path: '/categoria/$id'
@@ -232,12 +251,14 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminImportarRoute: typeof AdminImportarRoute
+  AdminValidarRoute: typeof AdminValidarRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminFornecedorIdRoute: typeof AdminFornecedorIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminImportarRoute: AdminImportarRoute,
+  AdminValidarRoute: AdminValidarRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminFornecedorIdRoute: AdminFornecedorIdRoute,
 }

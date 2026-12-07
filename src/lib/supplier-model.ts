@@ -65,3 +65,18 @@ export const PHOTO_BUCKET = "supplier-photos";
 export function isStoredPath(value: string) {
   return !/^https?:\/\//i.test(value);
 }
+
+export function formatPhone(n: string) {
+  const d = n.replace(/\D/g, "");
+  const br = d.startsWith("55") && d.length >= 12 ? d.slice(2) : d.length <= 11 ? d : null;
+  if (!br) return `+${d}`;
+  const ddd = br.slice(0, 2);
+  const rest = br.slice(2);
+  return `(${ddd}) ${rest.length === 9 ? `${rest.slice(0, 5)}-${rest.slice(5)}` : `${rest.slice(0, 4)}-${rest.slice(4)}`}`;
+}
+
+// Número com DDI para o WhatsApp (se vier só com DDD, assume Brasil).
+export function waDigits(n: string) {
+  const d = n.replace(/\D/g, "");
+  return d.length <= 11 ? `55${d}` : d;
+}

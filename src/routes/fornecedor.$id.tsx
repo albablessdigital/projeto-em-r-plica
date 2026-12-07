@@ -5,6 +5,7 @@ import {
   Lock, MessageCircle, Package, Phone, Share2, Tag, Truck, type LucideIcon,
 } from "lucide-react";
 import { categoryLabel } from "@/data/categories";
+import { formatPhone } from "@/lib/supplier-model";
 import { supplierQuery } from "@/lib/supplier-queries";
 import { ErrorState, Loading } from "@/components/States";
 import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
@@ -69,7 +70,7 @@ function SupplierPage() {
 
       <div className="flex flex-col items-center gap-1 px-4 pb-5 text-center">
         <div className="grid size-24 place-items-center overflow-hidden rounded-full border-4 border-background bg-secondary text-3xl font-bold text-primary shadow">
-          {s.photos[0] ? <img src={s.photos[0]} alt="" className="size-full object-cover" /> : s.name.slice(0, 1).toUpperCase()}
+          {s.photos[0] ? <img src={s.photos[0]} alt="" className="size-full bg-white object-contain p-1" /> : s.name.slice(0, 1).toUpperCase()}
         </div>
         <h1 className="mt-2 text-3xl font-bold">{s.name}</h1>
         {loggedIn && first && <p className="text-xl text-muted-foreground">{formatPhone(first.number)}</p>}
@@ -190,15 +191,6 @@ function SupplierPage() {
       </Block>
     </div>
   );
-}
-
-function formatPhone(n: string) {
-  const d = n.replace(/\D/g, "");
-  const br = d.startsWith("55") && d.length >= 12 ? d.slice(2) : null;
-  if (!br) return `+${d}`;
-  const ddd = br.slice(0, 2);
-  const rest = br.slice(2);
-  return `(${ddd}) ${rest.length === 9 ? `${rest.slice(0, 5)}-${rest.slice(5)}` : `${rest.slice(0, 4)}-${rest.slice(4)}`}`;
 }
 
 function Block({ title, children }: { title?: string; children: React.ReactNode }) {
