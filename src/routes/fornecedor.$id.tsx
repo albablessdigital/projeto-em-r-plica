@@ -137,20 +137,18 @@ function SupplierPage() {
       )}
 
       <Block>
-        <Line icon={Tag} label="Categorias" value={[categoryLabel(s.category), ...s.subcategories.slice(0, 3)].filter(Boolean).join(", ")} />
+        <Line icon={Tag} label="Categorias" value={tagList([categoryLabel(s.category), ...s.subcategories])} />
         {s.address && <Line icon={MapPin} label="Endereço" value={s.address} />}
         {s.description && <About text={s.description} />}
       </Block>
 
-      <Block title="Condições">
-        {conditions.every((c) => c.value === ASK) ? (
-          <p className="px-4 py-3 text-lg text-muted-foreground">
-            Compra mínima, prazo, envio e pagamento: combine direto com o fornecedor.
-          </p>
-        ) : (
-          conditions.map((c) => <Line key={c.label} icon={c.icon} label={c.label} value={c.value} />)
-        )}
-      </Block>
+      {conditions.some((c) => c.value !== ASK) ? (
+        <Block title="Condições">
+          {conditions.filter((c) => c.value !== ASK).map((c) => (
+            <Line key={c.label} icon={c.icon} label={c.label} value={c.value} />
+          ))}
+        </Block>
+      ) : null}
 
       <Block title="Contatos">
         {!loggedIn ? (
@@ -213,6 +211,24 @@ function SupplierPage() {
       )}
     </div>
   );
+}
+
+const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/** Tira repetições e termos que só juntam outros já listados (ex.: "Armações Solares"). */
+function tagList(items: (string | undefined)[]): string {
+  const seen = new Set<string>();
+  const uniq = items.filter((i): i is string => {
+    const k = norm(i || "");
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const singles = new Set(uniq.map(norm).filter((k) => !k.includes(" ")));
+  return uniq
+    .filter((i, idx) => idx === 0 || !norm(i).includes(" ") || !norm(i).split(" ").every((w) => singles.has(w)))
+    .slice(0, 4)
+    .join(", ");
 }
 
 function About({ text }: { text: string }) {
