@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { signInWithGoogle } from "@/integrations/lovable";
+import { lovable } from "@/integrations/lovable/index";
 
 export function GoogleButton({ redirectTo, label = "Entrar com Google" }: { redirectTo?: string; label?: string }) {
   const [busy, setBusy] = useState(false);
@@ -7,8 +7,10 @@ export function GoogleButton({ redirectTo, label = "Entrar com Google" }: { redi
   const go = async () => {
     setBusy(true);
     setError(false);
-    const { error } = await signInWithGoogle(redirectTo ? `${window.location.origin}${redirectTo}` : undefined);
-    if (error) setError(true);
+    const result = await lovable.auth.signInWithOAuth("google", {
+      redirect_uri: redirectTo ? `${window.location.origin}${redirectTo}` : window.location.origin,
+    });
+    if (result.error) setError(true);
     setBusy(false);
   };
   return (
