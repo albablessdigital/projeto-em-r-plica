@@ -27,6 +27,12 @@ export async function setPublished(id: string, published: boolean) {
   if (error) throw error;
 }
 
+export async function publishMany(ids: string[]) {
+  if (!ids.length) return;
+  const { error } = await supabase.from("suppliers").update({ published: true }).in("id", ids);
+  if (error) throw error;
+}
+
 export async function deleteSupplier(id: string) {
   const { error } = await supabase.from("suppliers").delete().eq("id", id);
   if (error) throw error;

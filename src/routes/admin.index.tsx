@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { categoryLabel, normalizeText } from "@/data/categories";
-import { deleteSupplier, listAdminSuppliers, setPublished } from "@/lib/admin-data";
+import { deleteSupplier, listAdminSuppliers, publishMany, setPublished } from "@/lib/admin-data";
 import { ErrorState, Loading } from "@/components/States";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -25,6 +25,15 @@ function AdminList() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin"] }).then(() => qc.invalidateQueries({ queryKey: ["suppliers"] })),
     onError: () => toast.error("Não foi possível alterar."),
   });
+  const publishClean = useMutation({
+    mutationFn: publishMany,
+    onSuccess: (_d, ids) => {
+      toast.success(`${ids.length} fornecedores publicados.`);
+      void qc.invalidateQueries({ queryKey: ["admin"] });
+      void qc.invalidateQueries({ queryKey: ["suppliers"] });
+    },
+    onError: () => toast.error("Não foi possível publicar."),
+  });
   const remove = useMutation({
     mutationFn: deleteSupplier,
     onSuccess: () => { toast.success("Fornecedor excluído."); void qc.invalidateQueries({ queryKey: ["admin"] }); void qc.invalidateQueries({ queryKey: ["suppliers"] }); },
@@ -34,6 +43,7 @@ function AdminList() {
   if (q.isLoading) return <Loading />;
   if (q.isError) return <ErrorState onRetry={() => void q.refetch()} />;
 
+  const cleanHidden = (q.data ?? []).filter((s) => !s.published && (s.supplier_notes?.pending.length ?? 0) === 0);
   const t = normalizeText(text);
   const rows = (q.data ?? []).filter(
     (s) =>
@@ -49,6 +59,25 @@ function AdminList() {
           Novo fornecedor
         </Link>
       </div>
+      {cleanHidden.length > 0 && (
+        <AlertDialog>
+          <AlertDialogTrigger className="min-h-12 rounded-xl bg-whatsapp px-4 font-bold text-whatsapp-foreground">
+            Publicar os {cleanHidden.length} sem pendência
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Publicar {cleanHidden.length} fornecedores?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Eles passam a aparecer na vitrine. Os que têm pendência continuam ocultos.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={() => publishClean.mutate(cleanHidden.map((s) => s.id))}>Publicar</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
       <div className="flex flex-wrap items-center gap-4">
         <input type="search" aria-label="Buscar" placeholder="Buscar por nome, id ou cidade" value={text} onChange={(e) => setText(e.target.value)} className="min-h-12 flex-1 rounded-xl border-2 border-input bg-card px-3" />
         <label className="flex min-h-12 items-center gap-2 font-bold">
