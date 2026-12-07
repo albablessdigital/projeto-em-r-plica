@@ -22,6 +22,13 @@
       "when": 1796495096868,
       "tag": "0002_restrict_supplier_photo_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796495696868,
+      "tag": "0003_phones_signed_in_only",
+      "breakpoints": true
     }
   ]
 }
