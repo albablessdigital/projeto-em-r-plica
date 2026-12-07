@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchPhones } from "@/lib/contacts";
+import { fetchPhones, fetchPlace } from "@/lib/contacts";
 import type { Phone } from "@/lib/supplier-model";
 import { useUser } from "./use-user";
 
@@ -15,4 +15,16 @@ export function useContacts(ids: string[]) {
   });
   const map: Record<string, Phone[]> = q.data ?? {};
   return { loggedIn: !!user, checking: user === undefined, map };
+}
+
+// Endereço e link do mapa: só busca se estiver logado.
+export function usePlace(id: string) {
+  const user = useUser();
+  const q = useQuery({
+    queryKey: ["place", user?.id ?? null, id],
+    queryFn: () => fetchPlace(id),
+    enabled: !!user,
+    staleTime: 5 * 60 * 1000,
+  });
+  return q.data ?? null;
 }

@@ -18,12 +18,12 @@ export function publicClient() {
 }
 
 export const SUPPLIER_SELECT =
-  "id,name,category,subcategories,city,state,address,description,cover_image_url,gallery_urls,payment_methods,instagram_url,maps_url,minimum_order,delivery_time,ships_nationwide,featured,display_order";
+  "id,name,category,subcategories,city,state,description,cover_image_url,gallery_urls,payment_methods,instagram_url,minimum_order,delivery_time,ships_nationwide,featured,display_order";
 
 type Row = Pick<
   Tables<"suppliers">,
-  | "id" | "name" | "category" | "subcategories" | "city" | "state" | "address" | "description"
-  | "cover_image_url" | "gallery_urls" | "payment_methods" | "instagram_url" | "maps_url"
+  | "id" | "name" | "category" | "subcategories" | "city" | "state" | "description"
+  | "cover_image_url" | "gallery_urls" | "payment_methods" | "instagram_url"
   | "minimum_order" | "delivery_time" | "ships_nationwide" | "featured"
 >;
 
@@ -52,7 +52,7 @@ export async function toSuppliers(rows: Row[]): Promise<Supplier[]> {
       subcategories: r.subcategories,
       city: r.city,
       state: r.state,
-      address: r.address,
+      address: "",
       description: r.description,
       photos: [...new Set(photos)],
       paymentMethods: paymentList(r.payment_methods),
@@ -60,7 +60,6 @@ export async function toSuppliers(rows: Row[]): Promise<Supplier[]> {
       phones: [],
     };
     if (r.instagram_url) s.instagramUrl = r.instagram_url;
-    if (r.maps_url) s.mapsUrl = r.maps_url;
     if (r.minimum_order) s.minimumOrder = r.minimum_order;
     if (r.delivery_time) s.deliveryTime = r.delivery_time;
     if (r.ships_nationwide !== null) s.shipsNationwide = r.ships_nationwide;

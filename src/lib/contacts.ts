@@ -14,3 +14,15 @@ export async function fetchPhones(ids: string[]): Promise<Record<string, Phone[]
   for (const r of data ?? []) (map[r.supplier_id] ??= []).push({ number: r.number, whatsapp: r.is_whatsapp });
   return map;
 }
+
+export interface Place {
+  address: string;
+  mapsUrl: string | null;
+}
+
+// Endereço e mapa também só saem para quem entrou.
+export async function fetchPlace(id: string): Promise<Place> {
+  const { data, error } = await supabase.from("suppliers").select("address,maps_url").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return { address: data?.address ?? "", mapsUrl: data?.maps_url ?? null };
+}

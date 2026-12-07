@@ -12,7 +12,7 @@ import { ErrorState, Loading } from "@/components/States";
 import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
-import { useContacts } from "@/hooks/use-contacts";
+import { useContacts, usePlace } from "@/hooks/use-contacts";
 import { Link } from "@tanstack/react-router";
 import { CategoryArt } from "@/components/CategoryArt";
 import { GoogleButton } from "@/components/GoogleButton";
@@ -39,6 +39,7 @@ function SupplierPage() {
   const [zoom, setZoom] = useState<string | null>(null);
   const contacts = useContacts([s.id]);
   const loggedIn = contacts.loggedIn;
+  const placeInfo = usePlace(s.id);
   const phones = contacts.map[s.id] ?? [];
   const wa = phones.find((p) => p.whatsapp)?.number;
 
@@ -138,7 +139,7 @@ function SupplierPage() {
 
       <Block>
         <Line icon={Tag} label="Categorias" value={tagList([categoryLabel(s.category), ...s.subcategories])} />
-        {s.address && <Line icon={MapPin} label="Endereço" value={s.address} />}
+        {loggedIn && placeInfo?.address && <Line icon={MapPin} label="Endereço" value={placeInfo.address} />}
         {s.description && <About text={s.description} />}
       </Block>
 
@@ -155,7 +156,7 @@ function SupplierPage() {
           <div className="space-y-3 px-4 py-3">
             <p className="flex items-start gap-3 text-lg">
               <Lock className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
-              Os telefones e WhatsApp ficam liberados depois que você entra.
+              O endereço, os telefones e o WhatsApp ficam liberados depois que você entra.
             </p>
             <GoogleButton redirectTo={`/fornecedor/${s.id}`} label="Entrar com Google para ver" />
           </div>
@@ -183,9 +184,9 @@ function SupplierPage() {
         )}
       </Block>
 
-      {(s.instagramUrl || s.mapsUrl) && (
+      {(s.instagramUrl || (loggedIn && placeInfo?.mapsUrl)) && (
         <Block>
-          {s.mapsUrl && <LinkLine href={s.mapsUrl} icon={MapPin} text="Ver no mapa" />}
+          {loggedIn && placeInfo?.mapsUrl && <LinkLine href={placeInfo.mapsUrl} icon={MapPin} text="Ver no mapa" />}
           {s.instagramUrl && <LinkLine href={s.instagramUrl} icon={Globe} text="Ver Instagram" />}
         </Block>
       )}
