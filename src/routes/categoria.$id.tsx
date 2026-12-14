@@ -35,12 +35,12 @@ function CategoryPage() {
   const contacts = useContacts(shown.map((s) => s.id));
   return (
     <div className="space-y-5">
-      <Link to="/" className="inline-flex min-h-12 items-center gap-2 text-lg font-bold text-primary">
+      <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary">
         <ArrowLeft className="size-6" aria-hidden /> Voltar
       </Link>
       <div>
-        <h1 className="text-3xl font-bold">{label}</h1>
-        {list.length > 0 && <p className="text-lg text-muted-foreground">{list.length} {list.length === 1 ? "fornecedor" : "fornecedores"}</p>}
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{label}</h1>
+        {list.length > 0 && <p className="mt-1 text-base text-muted-foreground">{list.length} {list.length === 1 ? "fornecedor" : "fornecedores"}</p>}
       </div>
       <nav aria-label="Categorias">
         <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -50,7 +50,7 @@ function CategoryPage() {
                 to="/categoria/$id"
                 params={{ id: c.id }}
                 aria-current={c.id === id ? "page" : undefined}
-                className={`flex min-h-12 items-center rounded-full border px-4 text-base font-bold whitespace-nowrap shadow-sm ${c.id === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+                className={`flex min-h-12 items-center rounded-full border px-4 text-sm font-semibold whitespace-nowrap shadow-sm ${c.id === id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
               >
                 {c.label}
               </Link>
@@ -67,7 +67,7 @@ function CategoryPage() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Nome, cidade ou produto"
-            className="min-h-14 w-full rounded-xl border-2 border-border bg-card pr-3 pl-11 text-lg outline-hidden focus:border-primary"
+            className="min-h-14 w-full rounded-xl border-2 border-border bg-card pr-3 pl-11 text-base outline-hidden focus:border-primary"
           />
         </div>
       )}
@@ -79,7 +79,7 @@ function CategoryPage() {
                 type="button"
                 onClick={() => setUf(u)}
                 aria-pressed={uf === u}
-                className={`flex min-h-11 items-center rounded-full border px-4 text-base font-bold ${uf === u ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+                className={`flex min-h-10 items-center rounded-full border px-3.5 text-sm font-semibold ${uf === u ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
               >
                 {u || "Todos"}
               </button>

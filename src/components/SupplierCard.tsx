@@ -40,14 +40,14 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
             </span>
           )}
         </div>
-        <div className="space-y-1 px-4 pt-3">
-          <p className="text-sm font-bold text-primary">{categoryLabel(supplier.category)}</p>
-          <h3 className="text-xl leading-tight font-bold">{supplier.name}</h3>
-          {place && <p className="text-muted-foreground">{place}</p>}
+        <div className="space-y-1.5 px-4 pt-4">
+          <p className="text-[13px] font-bold tracking-wide text-primary uppercase">{categoryLabel(supplier.category)}</p>
+          <h3 className="text-lg leading-snug font-bold tracking-tight">{supplier.name}</h3>
+          {place && <p className="text-sm text-muted-foreground">{place}</p>}
           {tags.length > 0 && (
             <ul className="flex flex-wrap gap-1.5 pt-1" aria-label="O que vende">
               {tags.map((t) => (
-                <li key={t} className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-bold">
+                <li key={t} className="rounded-full bg-secondary px-2.5 py-1 text-[13px] font-semibold">
                   {t}
                 </li>
               ))}
@@ -55,28 +55,28 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
           )}
         </div>
       </Link>
-      <dl className="space-y-1 px-4 pt-3 text-base">
-        <div className="flex items-center gap-2">
-          <Package className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-          <dt className="text-muted-foreground">Compra mínima:</dt>
-          <dd className="font-bold">{supplier.minimumOrder ?? ASK}</dd>
+      <dl className="space-y-2.5 px-4 pt-4 text-sm leading-relaxed">
+        <div className="flex items-start gap-2.5">
+          <Package className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" aria-hidden />
+          <dt className="shrink-0 font-semibold text-foreground">Compra mínima:</dt>
+          <dd className="font-normal text-muted-foreground">{supplier.minimumOrder ?? ASK}</dd>
         </div>
-        <div className="flex items-center gap-2">
-          <Truck className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-          <dt className="text-muted-foreground">Envio:</dt>
-          <dd className="font-bold">{shipsText(supplier)}</dd>
+        <div className="flex items-start gap-2.5">
+          <Truck className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" aria-hidden />
+          <dt className="shrink-0 font-semibold text-foreground">Envio:</dt>
+          <dd className="font-normal text-muted-foreground">{shipsText(supplier)}</dd>
         </div>
-        <div className="flex items-center gap-2">
-          <CreditCard className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-          <dt className="text-muted-foreground">Paga com:</dt>
-          <dd className="font-bold">{supplier.paymentMethods.length ? supplier.paymentMethods.join(", ") : ASK}</dd>
+        <div className="flex items-start gap-2.5">
+          <CreditCard className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" aria-hidden />
+          <dt className="shrink-0 font-semibold text-foreground">Paga com:</dt>
+          <dd className="line-clamp-2 font-normal text-muted-foreground">{supplier.paymentMethods.length ? supplier.paymentMethods.join(", ") : ASK}</dd>
         </div>
       </dl>
       <div className="mt-auto flex gap-2 p-4">
         <Link
           to="/fornecedor/$id"
           params={{ id: supplier.id }}
-          className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground"
+          className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-primary px-3 text-[15px] font-bold whitespace-nowrap text-primary-foreground"
         >
           Ver fornecedor
         </Link>
@@ -85,7 +85,7 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
           onClick={() => toggle(supplier.id)}
           aria-pressed={saved}
           aria-label={saved ? `Tirar ${supplier.name} dos salvos` : `Salvar ${supplier.name}`}
-          className="grid min-h-14 w-14 place-items-center rounded-xl border-2 border-border text-primary"
+          className="grid min-h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-border text-primary"
         >
           {saved ? <BookmarkCheck className="pop size-6" aria-hidden /> : <Bookmark className="size-6" aria-hidden />}
         </button>
@@ -93,7 +93,7 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
           <Link
             to="/entrar"
             aria-label="Liberar o contato deste fornecedor"
-            className="grid min-h-14 w-14 place-items-center rounded-xl border-2 border-primary text-primary"
+            className="grid min-h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-primary text-primary"
           >
             <Lock className="size-6" aria-hidden />
           </Link>
@@ -103,9 +103,9 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
             target="_blank"
             rel="noreferrer"
             aria-label={`Chamar ${supplier.name} no WhatsApp`}
-            className="grid min-h-14 w-14 place-items-center rounded-xl bg-whatsapp text-whatsapp-foreground"
+            className="grid min-h-12 w-12 shrink-0 place-items-center rounded-xl bg-whatsapp text-whatsapp-foreground"
           >
-            <MessageCircle className="size-7" aria-hidden />
+            <MessageCircle className="size-6" aria-hidden />
           </a>
         ) : null}
       </div>

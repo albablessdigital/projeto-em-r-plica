@@ -19,18 +19,18 @@ export function BottomNav() {
           <Link
             to="/"
             activeOptions={{ exact: true }}
-            className="flex min-h-16 flex-col items-center justify-center gap-0.5 text-base font-bold text-muted-foreground data-[status=active]:text-primary"
+            className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold text-muted-foreground data-[status=active]:text-primary"
           >
-            <House className="size-7" aria-hidden />
+            <House className="size-6" aria-hidden />
             Início
           </Link>
         </li>
         <li>
           <a
             href="/#fornecedores"
-            className="flex min-h-16 flex-col items-center justify-center gap-0.5 text-base font-bold text-muted-foreground"
+            className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold text-muted-foreground"
           >
-            <Store className="size-7" aria-hidden />
+            <Store className="size-6" aria-hidden />
             Fornecedores
           </a>
         </li>
@@ -38,9 +38,9 @@ export function BottomNav() {
           <li key={to}>
             <Link
               to={to}
-              className="flex min-h-16 flex-col items-center justify-center gap-0.5 text-base font-bold text-muted-foreground data-[status=active]:text-primary"
+              className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold text-muted-foreground data-[status=active]:text-primary"
             >
-              <Icon className="size-7" aria-hidden />
+              <Icon className="size-6" aria-hidden />
               {label}
             </Link>
           </li>

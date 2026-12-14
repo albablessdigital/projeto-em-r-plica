@@ -35,12 +35,12 @@ function Index() {
   const phones = (id: string) => (contacts.loggedIn ? (contacts.map[id] ?? []) : undefined);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       {/* Proposta + busca + ação principal */}
-      <section className="-mx-4 space-y-5 bg-primary px-5 pt-8 pb-7 text-primary-foreground md:mx-0 md:rounded-3xl md:px-10 md:py-12">
-        <div className="max-w-2xl space-y-3">
-          <h1 className="text-4xl leading-tight font-bold md:text-5xl">{brand.slogan}</h1>
-          <p className="text-lg opacity-90 md:text-xl">
+      <section className="-mx-4 space-y-6 bg-primary px-5 pt-9 pb-8 text-primary-foreground md:mx-0 md:rounded-3xl md:px-10 md:py-12">
+        <div className="max-w-2xl space-y-4">
+          <h1 className="text-[2rem] leading-[1.12] font-bold tracking-tight md:text-5xl md:leading-[1.08]">{brand.slogan}</h1>
+          <p className="max-w-xl text-base leading-relaxed opacity-90 md:text-lg">
             Armações, lentes, solares e mais, de fornecedores de todo o Brasil.
             {total ? ` São ${total} fornecedores para você comparar.` : ""} Ver a vitrine é grátis.
           </p>
@@ -55,7 +55,7 @@ function Index() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Procurar por nome, cidade ou produto"
-              className="min-h-14 w-full rounded-xl border-2 border-transparent bg-card pr-3 pl-12 text-lg text-foreground outline-hidden focus:border-accent"
+              className="min-h-14 w-full rounded-xl border-2 border-transparent bg-card pr-3 pl-12 text-base text-foreground outline-hidden focus:border-accent"
             />
           </div>
           {searching && (
@@ -82,7 +82,7 @@ function Index() {
         </div>
         <a
           href="#fornecedores"
-          className="flex min-h-[60px] max-w-2xl items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground"
+          className="flex min-h-14 max-w-2xl items-center justify-center rounded-xl bg-accent px-4 text-base font-bold text-accent-foreground"
         >
           Ver fornecedores
         </a>
@@ -95,13 +95,13 @@ function Index() {
           { icon: BadgeCheck, title: "Pagamento único", text: `${brand.accessPrice} uma vez só, sem mensalidade.` },
           { icon: Smartphone, title: "Feito para o celular", text: "Botões grandes e linguagem simples." },
         ].map(({ icon: Icon, title, text }) => (
-          <div key={title} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
+          <div key={title} className="flex items-start gap-3.5 rounded-2xl border border-border bg-card p-5">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
               <Icon className="size-6" aria-hidden />
             </span>
             <span>
-              <span className="block text-lg font-bold">{title}</span>
-              <span className="block text-muted-foreground">{text}</span>
+              <span className="block text-base leading-snug font-bold">{title}</span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{text}</span>
             </span>
           </div>
         ))}
@@ -109,7 +109,7 @@ function Index() {
 
       {/* Categorias com contagem real */}
       <section aria-labelledby="categorias" className="space-y-4">
-        <h2 id="categorias" className="text-3xl font-bold">O que você procura?</h2>
+        <h2 id="categorias" className="text-2xl font-bold tracking-tight md:text-3xl">O que você procura?</h2>
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {categories.map((c) => {
             const n = counts.data?.[c.id];
@@ -121,9 +121,9 @@ function Index() {
                   className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm active:bg-secondary"
                 >
                   <CategoryArt category={c.id} className="aspect-[16/7] w-full p-2" />
-                  <span className="space-y-0.5 p-4">
-                    <span className="block text-lg leading-tight font-bold">{c.label}</span>
-                    <span className="block text-muted-foreground">{c.desc}</span>
+                  <span className="space-y-1 p-4">
+                    <span className="block text-base leading-snug font-bold">{c.label}</span>
+                    <span className="block text-sm leading-relaxed text-muted-foreground">{c.desc}</span>
                     {n !== undefined && (
                       <span className="block font-bold text-primary">
                         {n} {n === 1 ? "fornecedor" : "fornecedores"}
@@ -140,7 +140,7 @@ function Index() {
       {/* Destaques */}
       {featured.length > 0 && (
         <section aria-labelledby="destaques" className="space-y-4">
-          <h2 id="destaques" className="text-3xl font-bold">Fornecedores em destaque</h2>
+          <h2 id="destaques" className="text-2xl font-bold tracking-tight md:text-3xl">Fornecedores em destaque</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.slice(0, 6).map((s) => (
               <li key={s.id}>
@@ -152,8 +152,8 @@ function Index() {
       )}
 
       {/* Preço em 3 passos */}
-      <section aria-labelledby="preco" className="space-y-5 rounded-3xl bg-secondary p-5 md:p-8">
-        <h2 id="preco" className="text-3xl font-bold">Para falar com o fornecedor</h2>
+      <section aria-labelledby="preco" className="space-y-6 rounded-3xl bg-secondary p-5 md:p-8">
+        <h2 id="preco" className="text-2xl font-bold tracking-tight md:text-3xl">Para falar com o fornecedor</h2>
         <div className="grid items-start gap-5 md:grid-cols-[1fr_auto]">
           <ol className="space-y-3">
             {[
@@ -161,18 +161,18 @@ function Index() {
               `Ative com Pix: ${brand.accessPrice}, pagamento único`,
               "Chame direto quem vende, no WhatsApp",
             ].map((t, i) => (
-              <li key={t} className="flex items-center gap-3 text-lg">
+              <li key={t} className="flex items-center gap-3 text-base leading-snug">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card font-bold text-primary">{i + 1}</span> {t}
               </li>
             ))}
           </ol>
           <div className="rounded-2xl bg-card p-5 text-center shadow-sm md:min-w-64">
             <p className="text-muted-foreground">Acesso aos contatos</p>
-            <p className="text-4xl font-black">{brand.accessPrice}</p>
+            <p className="py-1 text-4xl font-extrabold tracking-tight">{brand.accessPrice}</p>
             <p className="pb-4 text-muted-foreground">uma vez só, sem mensalidade</p>
             <Link
               to="/entrar"
-              className="flex min-h-[60px] items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground"
+              className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-center text-base font-bold text-accent-foreground"
             >
               Liberar contatos
             </Link>
@@ -182,7 +182,7 @@ function Index() {
 
       {/* Lista completa */}
       <section id="fornecedores" aria-labelledby="lista" className="scroll-mt-24 space-y-4">
-        <h2 id="lista" className="text-3xl font-bold">Todos os fornecedores</h2>
+        <h2 id="lista" className="text-2xl font-bold tracking-tight md:text-3xl">Todos os fornecedores</h2>
         <nav aria-label="Categorias">
           <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {categories.map((c) => (
@@ -190,7 +190,7 @@ function Index() {
                 <Link
                   to="/categoria/$id"
                   params={{ id: c.id }}
-                  className="flex min-h-12 items-center rounded-full border border-border bg-card px-4 text-base font-bold whitespace-nowrap shadow-sm active:bg-secondary"
+                  className="flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-sm font-semibold whitespace-nowrap shadow-sm active:bg-secondary"
                 >
                   {c.label}
                 </Link>
@@ -216,7 +216,7 @@ function Index() {
               type="button"
               onClick={() => void all.fetchNextPage()}
               disabled={all.isFetchingNextPage}
-              className="mt-4 flex min-h-14 w-full items-center justify-center rounded-xl border-2 border-primary text-lg font-bold text-primary disabled:opacity-60"
+              className="mt-4 flex min-h-14 w-full items-center justify-center rounded-xl border-2 border-primary text-base font-bold text-primary disabled:opacity-60"
             >
               {all.isFetchingNextPage ? "Carregando..." : "Ver mais fornecedores"}
             </button>
@@ -225,24 +225,24 @@ function Index() {
       </section>
 
       {/* Cadastro de fornecedor */}
-      <section className="space-y-3 rounded-3xl bg-primary p-5 text-primary-foreground md:p-8">
-        <h2 className="flex items-center gap-2 text-3xl font-bold">
+      <section className="space-y-4 rounded-3xl bg-primary p-5 text-primary-foreground md:p-8">
+        <h2 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight md:text-3xl">
           <Store className="size-8" aria-hidden /> Você vende para óticas?
         </h2>
-        <p className="max-w-2xl text-lg opacity-90">
+        <p className="max-w-2xl text-base leading-relaxed opacity-90">
           Entre para a lista do {brand.name} e receba pedidos direto no seu WhatsApp, de óticas de todo o Brasil.
         </p>
         <a
           href={whatsappLink(brand.supportWhatsapp, sellMessage)}
           target="_blank"
           rel="noreferrer"
-          className="flex min-h-[60px] max-w-md items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground"
+          className="flex min-h-14 max-w-md items-center justify-center rounded-xl bg-accent px-5 text-center text-base font-bold text-accent-foreground"
         >
           Quero cadastrar minha empresa
         </a>
       </section>
 
-      <footer className="space-y-1 pb-2 text-center text-muted-foreground">
+      <footer className="space-y-1.5 pb-2 text-center text-sm leading-relaxed text-muted-foreground">
         <LogoMark className="mx-auto size-12" />
         <p className="font-bold text-foreground">{brand.name}</p>
         <p>{brand.domain} · {brand.slogan}</p>
