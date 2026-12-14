@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { LogoMark } from "@/components/LogoMark";
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { GoogleButton } from "@/components/GoogleButton";
@@ -56,7 +57,7 @@ function Welcome() {
   return (
     <div className="-mx-4 -mt-4 space-y-5 pb-4">
       <div className="space-y-3 bg-primary px-5 pt-8 pb-7 text-primary-foreground">
-        <div className="grid size-12 place-items-center rounded-lg bg-accent text-lg font-black text-accent-foreground">{brand.logoText}</div>
+        <LogoMark className="size-14" />
         <h1 className="text-3xl leading-tight font-bold">{brand.slogan}</h1>
         <p className="text-lg opacity-90">Armações, lentes, solares e mais, com WhatsApp direto.</p>
       </div>

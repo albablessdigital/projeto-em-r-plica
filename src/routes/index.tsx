@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { LogoMark } from "@/components/LogoMark";
 import { useState } from "react";
 import { BadgeCheck, MessageCircle, Search, Smartphone, Store } from "lucide-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -242,6 +243,7 @@ function Index() {
       </section>
 
       <footer className="space-y-1 pb-2 text-center text-muted-foreground">
+        <LogoMark className="mx-auto size-12" />
         <p className="font-bold text-foreground">{brand.name}</p>
         <p>{brand.domain} · {brand.slogan}</p>
       </footer>

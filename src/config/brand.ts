@@ -18,6 +18,10 @@ export const brand = {
     background: "#FFFFFF",
     whatsapp: "#0A6B5C",
     highlight: "#FFC83D",
+    // Logo Óptica Hub: gradiente azul e efeito de lente sobre azul-marinho.
+    logoBackground: "#081F3D",
+    logoGradient: ["#7DD3FC", "#0EA5E9", "#1D4ED8"],
+    logoLens: "#7DD3FC",
   },
 } as const;
 

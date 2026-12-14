@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { brand } from "@/config/brand";
 import { useUser } from "@/hooks/use-user";
+import { LogoMark } from "./LogoMark";
 
 export function Header() {
   const user = useUser();
@@ -8,9 +9,7 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
         <Link to="/" className="flex min-h-12 items-center gap-2.5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-base font-black text-primary-foreground">
-            {brand.logoText}
-          </span>
+          <LogoMark className="size-10 shrink-0" />
           <span className="leading-tight">
             <span className="block text-xl font-bold whitespace-nowrap">{brand.name}</span>
             <span className="hidden text-sm text-muted-foreground sm:block">Fornecedores para óticas</span>
