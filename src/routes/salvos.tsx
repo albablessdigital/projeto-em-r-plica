@@ -22,16 +22,16 @@ function SavedPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-3xl font-bold">Salvos</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Salvos</h1>
       <p className="text-muted-foreground">Ficam guardados só neste celular.</p>
       {(!ready || query.isLoading) && <Loading />}
       {query.isError && <ErrorState onRetry={() => void query.refetch()} />}
       {empty && (
         <div className="space-y-4">
           <CategoryArt category="armacoes" className="aspect-[2/1] w-full rounded-2xl p-3" />
-          <p className="text-lg font-bold">Você ainda não salvou nenhum fornecedor.</p>
-          <p className="text-lg text-muted-foreground">Toque em "Salvar" no perfil do fornecedor para guardar aqui.</p>
-          <Link to="/" className="flex min-h-[60px] items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
+          <p className="text-base font-bold">Você ainda não salvou nenhum fornecedor.</p>
+          <p className="text-base leading-relaxed text-muted-foreground">Toque em "Salvar" no perfil do fornecedor para guardar aqui.</p>
+          <Link to="/" className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground">
             Procurar fornecedores
           </Link>
         </div>

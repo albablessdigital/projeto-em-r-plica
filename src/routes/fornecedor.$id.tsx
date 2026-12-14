@@ -71,7 +71,7 @@ function SupplierPage() {
         <button
           type="button"
           onClick={() => router.history.back()}
-          className="inline-flex min-h-12 items-center gap-2 text-lg font-bold text-primary"
+          className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary"
         >
           <ArrowLeft className="size-6" aria-hidden /> Voltar
         </button>
@@ -108,9 +108,9 @@ function SupplierPage() {
       )}
 
       <div className="flex flex-col items-center gap-1 px-4 pb-5 text-center">
-        <h1 className="mt-2 text-2xl leading-tight font-bold">{s.name}</h1>
-        {loggedIn && first && <p className="text-xl text-muted-foreground">{formatPhone(first.number)}</p>}
-        {place && <p className="text-muted-foreground">{place}</p>}
+        <h1 className="mt-2 text-[1.65rem] leading-tight font-bold tracking-tight">{s.name}</h1>
+        {loggedIn && first && <p className="text-lg text-muted-foreground">{formatPhone(first.number)}</p>}
+        {place && <p className="text-sm text-muted-foreground">{place}</p>}
       </div>
 
       <div className="flex gap-2 px-4 pb-5">
@@ -160,12 +160,12 @@ function SupplierPage() {
       <Block title="Contatos">
         {!loggedIn ? (
           <div className="space-y-3 px-4 py-3">
-            <p className="flex items-start gap-3 text-lg">
+            <p className="flex items-start gap-3 text-base leading-relaxed">
               <Lock className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
               O endereço, os telefones e o WhatsApp ficam liberados depois que você entra e ativa a conta por {brand.accessPrice}, uma vez só e sem mensalidade.
             </p>
             {needsPayment ? (
-              <Link to="/entrar" className="flex min-h-[60px] items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
+              <Link to="/entrar" className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 text-center text-base font-bold text-primary-foreground">
                 Liberar acesso por {brand.accessPrice}
               </Link>
             ) : (
@@ -191,7 +191,7 @@ function SupplierPage() {
               >
                 <Icon className="size-6 shrink-0 text-muted-foreground" aria-hidden />
                 <span>
-                  <span className="block text-lg font-bold">{formatPhone(p.number)}</span>
+                  <span className="block text-base font-bold">{formatPhone(p.number)}</span>
                   <span className="block text-sm text-muted-foreground">{p.whatsapp ? "WhatsApp" : "Telefone"}</span>
                 </span>
               </a>
@@ -253,16 +253,16 @@ function About({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   const long = text.length > 220;
   return (
-    <div className="flex items-start gap-4 px-4 py-3">
-      <AlignLeft className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
+    <div className="flex items-start gap-3.5 px-4 py-3">
+      <AlignLeft className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0">
-        <p className={`text-lg whitespace-pre-line ${long && !open ? "line-clamp-4" : ""}`}>{text}</p>
+        <p className="text-sm font-semibold text-foreground">Sobre</p>
+        <p className={`mt-0.5 text-[15px] leading-relaxed whitespace-pre-line text-muted-foreground ${long && !open ? "line-clamp-4" : ""}`}>{text}</p>
         {long && (
-          <button type="button" onClick={() => setOpen(!open)} className="min-h-12 text-lg font-bold text-primary">
+          <button type="button" onClick={() => setOpen(!open)} className="min-h-11 text-base font-semibold text-primary">
             {open ? "Mostrar menos" : "Ler mais"}
           </button>
         )}
-        <p className="text-sm text-muted-foreground">Sobre</p>
       </div>
     </div>
   );
@@ -279,11 +279,11 @@ function Block({ title, children }: { title?: string; children: React.ReactNode 
 
 function Line({ icon: Icon, label, value, multiline }: { icon: LucideIcon; label: string; value: string; multiline?: boolean }) {
   return (
-    <div className="flex items-start gap-4 px-4 py-3">
-      <Icon className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
+    <div className="flex items-start gap-3.5 px-4 py-3">
+      <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0">
-        <p className={`text-lg ${multiline ? "whitespace-pre-line" : ""}`}>{value}</p>
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="text-sm font-semibold text-foreground">{label}</p>
+        <p className={`mt-0.5 text-[15px] leading-relaxed font-normal text-muted-foreground ${multiline ? "whitespace-pre-line" : ""}`}>{value}</p>
       </div>
     </div>
   );
@@ -291,8 +291,8 @@ function Line({ icon: Icon, label, value, multiline }: { icon: LucideIcon; label
 
 function LinkLine({ href, icon: Icon, text }: { href: string; icon: LucideIcon; text: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="flex min-h-14 items-center gap-4 px-4 py-2 text-lg font-bold text-primary">
-      <Icon className="size-6 shrink-0" aria-hidden /> {text}
+    <a href={href} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3.5 px-4 py-2 text-base font-semibold text-primary">
+      <Icon className="size-5 shrink-0" aria-hidden /> {text}
     </a>
   );
 }

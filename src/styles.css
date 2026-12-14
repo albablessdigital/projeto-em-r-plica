@@ -58,7 +58,7 @@
   --color-ring: var(--ring);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
-  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --color-ring-offset-background: var(--background);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -120,13 +120,26 @@
   }
 
   html {
-    font-size: 18px;
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
   }
   body {
     font-family: var(--font-sans);
-    line-height: 1.5;
+    font-size: 1rem;
+    line-height: 1.55;
+    letter-spacing: -0.011em;
     background-color: var(--color-background);
     color: var(--color-foreground);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
 }
 

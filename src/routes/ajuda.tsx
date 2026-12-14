@@ -21,23 +21,23 @@ const faq = [
 function HelpPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Ajuda</h1>
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Ajuda</h1>
       <a
         href={whatsappLink(brand.supportWhatsapp, supportMessage)}
         target="_blank"
         rel="noreferrer"
-        className="flex min-h-[60px] items-center justify-center gap-3 rounded-xl bg-whatsapp px-4 text-xl font-bold text-whatsapp-foreground"
+        className="flex min-h-14 items-center justify-center gap-3 rounded-xl bg-whatsapp px-4 text-base font-bold text-whatsapp-foreground"
       >
         <MessageCircle className="size-7" aria-hidden /> Falar no WhatsApp
       </a>
       <section className="space-y-3 rounded-2xl bg-secondary p-5">
-        <h2 className="text-2xl font-bold">Você vende para óticas?</h2>
-        <p className="text-lg">Entre para a lista e receba pedidos direto no seu WhatsApp.</p>
+        <h2 className="text-xl font-bold tracking-tight md:text-2xl">Você vende para óticas?</h2>
+        <p className="text-base leading-relaxed">Entre para a lista e receba pedidos direto no seu WhatsApp.</p>
         <a
           href={whatsappLink(brand.supportWhatsapp, sellMessage)}
           target="_blank"
           rel="noreferrer"
-          className="flex min-h-[60px] items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground"
+          className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 text-center text-base font-bold text-primary-foreground"
         >
           Quero cadastrar minha empresa
         </a>
@@ -46,11 +46,11 @@ function HelpPage() {
         Ou mande um e-mail: <a className="font-bold text-primary underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
       </p>
       <section className="space-y-3">
-        <h2 className="text-2xl font-bold">Perguntas frequentes</h2>
+        <h2 className="text-xl font-bold tracking-tight md:text-2xl">Perguntas frequentes</h2>
         {faq.map((f) => (
           <details key={f.q} className="rounded-xl border-2 border-border bg-card">
-            <summary className="flex min-h-14 cursor-pointer items-center px-4 text-lg font-bold">{f.q}</summary>
-            <p className="px-4 pb-4">{f.a}</p>
+            <summary className="flex min-h-14 cursor-pointer items-center px-4 py-3 text-base leading-snug font-semibold">{f.q}</summary>
+            <p className="px-4 pb-5 text-[15px] leading-relaxed text-muted-foreground">{f.a}</p>
           </details>
         ))}
       </section>
