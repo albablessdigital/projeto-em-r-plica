@@ -139,7 +139,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Header />
-      <main className={isAdmin ? "mx-auto max-w-5xl px-4 pt-5 pb-16" : "mx-auto max-w-xl px-4 pt-5 pb-28"}>
+      <main className={isAdmin ? "mx-auto max-w-5xl px-4 pt-5 pb-16" : "mx-auto max-w-6xl px-4 pt-5 pb-28 md:pb-16"}>
         <Outlet />
       </main>
       {!isAdmin && <BottomNav />}

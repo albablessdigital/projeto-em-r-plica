@@ -50,21 +50,39 @@ export const getSupplierById = createServerFn({ method: "GET" })
     return s!;
   });
 
+// Busca por nome, cidade, estado ou subcategoria. Só dados da vitrine pública.
 export const searchSuppliersByName = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ q: z.string().max(80) }).parse(d))
   .handler(async ({ data }) => {
     const q = data.q.trim().replace(/[%_,()]/g, " ");
     if (!q) return [];
+    // Base pequena: lê a vitrine pública e filtra aqui, para a busca pegar
+    // também subcategoria e ignorar acento (ex.: "armacao" acha "Armações").
     const { data: rows, error } = await publicClient()
       .from("suppliers")
-      .select("id,name,city,state")
+      .select("id,name,city,state,category,subcategories")
       .eq("published", true)
-      .ilike("name", `%${q}%`)
-      .order("name")
-      .limit(20);
+      .order("name");
     if (error) throw new Error("Falha na busca");
-    return rows;
+    const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const needle = norm(q);
+    const extra = rows.filter((r) =>
+      norm(`${r.name} ${r.city} ${r.state} ${r.category} ${r.subcategories.join(" ")}`).includes(needle),
+    );
+    return extra.slice(0, 20).map(({ id, name, city, state }) => ({ id, name, city, state }));
   });
+
+// Contagem real de fornecedores publicados por categoria (para a grade da home).
+export const categoryCounts = createServerFn({ method: "GET" }).handler(async () => {
+  const { data: rows, error } = await publicClient()
+    .from("suppliers")
+    .select("category")
+    .eq("published", true);
+  if (error) throw new Error("Falha ao contar fornecedores");
+  const counts: Record<string, number> = {};
+  for (const r of rows) counts[r.category] = (counts[r.category] ?? 0) + 1;
+  return counts;
+});
 
 export const listSuppliersByIds = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ ids: z.array(z.string().max(200)).max(200) }).parse(d))
