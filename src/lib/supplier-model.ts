@@ -37,6 +37,8 @@ export interface Supplier {
   shipsNationwide?: boolean;
   featured: boolean;
   phones: Phone[];
+  // true = vitrine mascarada (não pagou): nome/foto/cidade não vieram do servidor.
+  masked?: boolean;
 }
 
 export function paymentList(value: unknown): string[] {

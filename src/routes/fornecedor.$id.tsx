@@ -39,10 +39,10 @@ function SupplierPage() {
   const [zoom, setZoom] = useState<string | null>(null);
   const [photo, setPhoto] = useState(0);
   const contacts = useContacts([s.id]);
-  const loggedIn = contacts.loggedIn;
+  const loggedIn = contacts.loggedIn || s.phones.length > 0;
   const needsPayment = contacts.needsPayment;
   const placeInfo = usePlace(s.id);
-  const phones = contacts.map[s.id] ?? [];
+  const phones = contacts.map[s.id] ?? s.phones; // categoria gratuita traz o contato do servidor
   const wa = phones.find((p) => p.whatsapp)?.number;
 
   const place = s.city && s.state ? `${s.city}/${s.state}` : s.city || s.state;
@@ -162,7 +162,7 @@ function SupplierPage() {
           <div className="space-y-3 px-4 py-3">
             <p className="flex items-start gap-3 text-base leading-relaxed">
               <Lock className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
-              O endereço, os telefones e o WhatsApp ficam liberados depois que você entra e ativa a conta por {brand.accessPrice}, uma vez só e sem mensalidade.
+              {s.masked ? `O nome, a foto, o endereço e o contato deste fornecedor ficam liberados depois que você entra e ativa a conta por ${brand.accessPrice}, uma vez só e sem mensalidade.` : `O endereço, os telefones e o WhatsApp ficam liberados depois que você entra e ativa a conta por ${brand.accessPrice}, uma vez só e sem mensalidade.`}
             </p>
             {needsPayment ? (
               <Link to="/entrar" className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 text-center text-base font-bold text-primary-foreground">
