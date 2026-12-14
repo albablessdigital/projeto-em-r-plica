@@ -18,8 +18,8 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-// Vitrine pública primeiro: quem recebe o link vê fornecedores, categorias e
-// busca sem login. O Pix libera só o contato (ver /entrar e o perfil).
+// Vitrine mascarada: quem não pagou vê categorias e condições, sem nome/foto
+// do fornecedor (categoria gratuita é a exceção). O Pix libera tudo.
 function Index() {
   const [query, setQuery] = useState("");
   const debounced = useDebounced(query.trim(), 350);
@@ -42,7 +42,7 @@ function Index() {
           <h1 className="text-[2rem] leading-[1.12] font-bold tracking-tight md:text-5xl md:leading-[1.08]">{brand.slogan}</h1>
           <p className="max-w-xl text-base leading-relaxed opacity-90 md:text-lg">
             Armações, lentes, solares e mais, de fornecedores de todo o Brasil.
-            {total ? ` São ${total} fornecedores para você comparar.` : ""} Ver a vitrine é grátis.
+            {total ? ` São ${total} fornecedores para você comparar.` : ""} Nome e contato de cada um são liberados com o acesso.
           </p>
         </div>
         <div className="max-w-2xl">
@@ -54,7 +54,7 @@ function Index() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Procurar por nome, cidade ou produto"
+              placeholder="Procurar por categoria ou produto"
               className="min-h-14 w-full rounded-xl border-2 border-transparent bg-card pr-3 pl-12 text-base text-foreground outline-hidden focus:border-accent"
             />
           </div>
@@ -91,7 +91,7 @@ function Index() {
       {/* Faixa de confiança */}
       <section aria-label="Como funciona" className="grid gap-3 sm:grid-cols-3">
         {[
-          { icon: MessageCircle, title: "WhatsApp direto", text: "Você fala com o fornecedor, sem intermediário." },
+          { icon: MessageCircle, title: "WhatsApp direto", text: "Com o acesso liberado, você fala com o fornecedor sem intermediário." },
           { icon: BadgeCheck, title: "Pagamento único", text: `${brand.accessPrice} uma vez só, sem mensalidade.` },
           { icon: Smartphone, title: "Feito para o celular", text: "Botões grandes e linguagem simples." },
         ].map(({ icon: Icon, title, text }) => (
@@ -167,14 +167,14 @@ function Index() {
             ))}
           </ol>
           <div className="rounded-2xl bg-card p-5 text-center shadow-sm md:min-w-64">
-            <p className="text-muted-foreground">Acesso aos contatos</p>
+            <p className="text-muted-foreground">Acesso completo aos fornecedores</p>
             <p className="py-1 text-4xl font-extrabold tracking-tight">{brand.accessPrice}</p>
             <p className="pb-4 text-muted-foreground">uma vez só, sem mensalidade</p>
             <Link
               to="/entrar"
               className="flex min-h-14 items-center justify-center rounded-xl bg-accent px-4 text-center text-base font-bold text-accent-foreground"
             >
-              Liberar contatos
+              Liberar acesso
             </Link>
           </div>
         </div>

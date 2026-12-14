@@ -5,13 +5,13 @@ import { categoryLabel } from "@/data/categories";
 import { placeText, type Phone, type Supplier } from "@/lib/supplier-model";
 import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
-import { supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
+import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 
 // phones: undefined = visitante (contato travado); lista = quem entrou e liberou.
 export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?: Phone[] | undefined }) {
-  const wa = phones?.find((p) => p.whatsapp)?.number;
+  const wa = (phones ?? supplier.phones).find((p) => p.whatsapp)?.number;
   const place = placeText(supplier);
-  const locked = phones === undefined;
+  const locked = phones === undefined && supplier.phones.length === 0;
   const { isSaved, toggle, ready } = useSaved();
   const saved = ready && isSaved(supplier.id);
   const tags = supplier.subcategories.slice(0, 3);
@@ -33,6 +33,11 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
             </div>
           ) : (
             <CategoryArt category={supplier.category} className="aspect-[2/1] w-full p-3" />
+          )}
+          {supplier.masked && (
+            <span className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground shadow">
+              <Lock className="size-4" aria-hidden /> Liberar acesso · {brand.accessPrice}
+            </span>
           )}
           {supplier.featured && (
             <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-foreground shadow">
@@ -92,7 +97,7 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
         {locked ? (
           <Link
             to="/entrar"
-            aria-label="Liberar o contato deste fornecedor"
+            aria-label="Liberar o acesso a este fornecedor"
             className="grid min-h-12 w-12 shrink-0 place-items-center rounded-xl border-2 border-primary text-primary"
           >
             <Lock className="size-6" aria-hidden />
