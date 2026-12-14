@@ -7,14 +7,14 @@ export type CategoryId =
   | "maquinas"
   | "importacao";
 
-export const categories: { id: CategoryId; label: string }[] = [
-  { id: "armacoes", label: "Armações" },
-  { id: "solares", label: "Solares" },
-  { id: "lentes", label: "Lentes" },
-  { id: "acessorios", label: "Acessórios" },
-  { id: "gravacao", label: "Gravação da sua marca" },
-  { id: "maquinas", label: "Máquinas e laboratório" },
-  { id: "importacao", label: "Importar da China" },
+export const categories: { id: CategoryId; label: string; desc: string }[] = [
+  { id: "armacoes", label: "Armações", desc: "Atacado de armações" },
+  { id: "solares", label: "Solares", desc: "Óculos de sol" },
+  { id: "lentes", label: "Lentes", desc: "Lentes e tratamentos" },
+  { id: "acessorios", label: "Acessórios", desc: "Estojos, cordões e mais" },
+  { id: "gravacao", label: "Gravação da sua marca", desc: "Sua logo na armação" },
+  { id: "maquinas", label: "Máquinas e laboratório", desc: "Equipamentos e surfaçagem" },
+  { id: "importacao", label: "Importar da China", desc: "Fornecedores de fora" },
 ];
 
 export function categoryLabel(id: string) {

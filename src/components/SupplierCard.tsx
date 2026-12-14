@@ -1,52 +1,99 @@
 import { Link } from "@tanstack/react-router";
-import { Lock, MessageCircle } from "lucide-react";
+import { Bookmark, BookmarkCheck, CreditCard, Lock, MessageCircle, Package, Star, Truck } from "lucide-react";
 import { CategoryArt } from "@/components/CategoryArt";
 import { categoryLabel } from "@/data/categories";
 import { placeText, type Phone, type Supplier } from "@/lib/supplier-model";
+import { ASK, shipsText } from "@/lib/supplier-text";
+import { useSaved } from "@/hooks/use-saved";
 import { supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 
-// phones: undefined = visitante (contato travado); lista = quem entrou.
+// phones: undefined = visitante (contato travado); lista = quem entrou e liberou.
 export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?: Phone[] | undefined }) {
   const wa = phones?.find((p) => p.whatsapp)?.number;
   const place = placeText(supplier);
   const locked = phones === undefined;
+  const { isSaved, toggle, ready } = useSaved();
+  const saved = ready && isSaved(supplier.id);
+  const tags = supplier.subcategories.slice(0, 3);
   return (
-    <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <Link to="/fornecedor/$id" params={{ id: supplier.id }} className="block">
-        {supplier.photos[0] ? (
-          <div className="relative aspect-[2/1] w-full overflow-hidden bg-secondary">
-            <img src={supplier.photos[0]} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-xl" />
-            <img
-              src={supplier.photos[0]}
-              alt=""
-              loading="lazy"
-              width={720}
-              height={360}
-              className="relative size-full object-contain p-3"
-            />
-          </div>
-        ) : (
-          <CategoryArt category={supplier.category} className="aspect-[2/1] w-full p-3" />
-        )}
+        <div className="relative">
+          {supplier.photos[0] ? (
+            <div className="relative aspect-[2/1] w-full overflow-hidden bg-secondary">
+              <img src={supplier.photos[0]} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-xl" />
+              <img
+                src={supplier.photos[0]}
+                alt=""
+                loading="lazy"
+                width={720}
+                height={360}
+                className="relative size-full object-contain p-3"
+              />
+            </div>
+          ) : (
+            <CategoryArt category={supplier.category} className="aspect-[2/1] w-full p-3" />
+          )}
+          {supplier.featured && (
+            <span className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-accent px-3 py-1 text-sm font-bold text-accent-foreground shadow">
+              <Star className="size-4" aria-hidden /> Destaque
+            </span>
+          )}
+        </div>
         <div className="space-y-1 px-4 pt-3">
           <p className="text-sm font-bold text-primary">{categoryLabel(supplier.category)}</p>
-          <h2 className="text-xl font-bold">{supplier.name}</h2>
+          <h3 className="text-xl leading-tight font-bold">{supplier.name}</h3>
           {place && <p className="text-muted-foreground">{place}</p>}
+          {tags.length > 0 && (
+            <ul className="flex flex-wrap gap-1.5 pt-1" aria-label="O que vende">
+              {tags.map((t) => (
+                <li key={t} className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-bold">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </Link>
-      <div className="flex gap-2 p-4">
+      <dl className="space-y-1 px-4 pt-3 text-base">
+        <div className="flex items-center gap-2">
+          <Package className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <dt className="text-muted-foreground">Compra mínima:</dt>
+          <dd className="font-bold">{supplier.minimumOrder ?? ASK}</dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <Truck className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <dt className="text-muted-foreground">Envio:</dt>
+          <dd className="font-bold">{shipsText(supplier)}</dd>
+        </div>
+        <div className="flex items-center gap-2">
+          <CreditCard className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <dt className="text-muted-foreground">Paga com:</dt>
+          <dd className="font-bold">{supplier.paymentMethods.length ? supplier.paymentMethods.join(", ") : ASK}</dd>
+        </div>
+      </dl>
+      <div className="mt-auto flex gap-2 p-4">
         <Link
           to="/fornecedor/$id"
           params={{ id: supplier.id }}
-          className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-secondary px-4 text-lg font-bold text-foreground"
+          className="flex min-h-14 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground"
         >
           Ver fornecedor
         </Link>
+        <button
+          type="button"
+          onClick={() => toggle(supplier.id)}
+          aria-pressed={saved}
+          aria-label={saved ? `Tirar ${supplier.name} dos salvos` : `Salvar ${supplier.name}`}
+          className="grid min-h-14 w-14 place-items-center rounded-xl border-2 border-border text-primary"
+        >
+          {saved ? <BookmarkCheck className="pop size-6" aria-hidden /> : <Bookmark className="size-6" aria-hidden />}
+        </button>
         {locked ? (
           <Link
             to="/entrar"
-            aria-label="Entre para ver o contato"
-            className="grid min-h-14 w-16 place-items-center rounded-xl border-2 border-primary text-primary"
+            aria-label="Liberar o contato deste fornecedor"
+            className="grid min-h-14 w-14 place-items-center rounded-xl border-2 border-primary text-primary"
           >
             <Lock className="size-6" aria-hidden />
           </Link>
@@ -56,7 +103,7 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
             target="_blank"
             rel="noreferrer"
             aria-label={`Chamar ${supplier.name} no WhatsApp`}
-            className="grid min-h-14 w-16 place-items-center rounded-xl bg-whatsapp text-whatsapp-foreground"
+            className="grid min-h-14 w-14 place-items-center rounded-xl bg-whatsapp text-whatsapp-foreground"
           >
             <MessageCircle className="size-7" aria-hidden />
           </a>

@@ -1,16 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { BadgeCheck, MessageCircle, Search, Smartphone, Store } from "lucide-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { categories } from "@/data/categories";
-import { allQuery, searchQuery } from "@/lib/supplier-queries";
+import { allQuery, countsQuery, searchQuery } from "@/lib/supplier-queries";
 import { placeText } from "@/lib/supplier-model";
 import { useDebounced } from "@/hooks/use-debounced";
 import { useContacts } from "@/hooks/use-contacts";
-import { useAccess } from "@/hooks/use-access";
-import { useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
 import { SupplierCard } from "@/components/SupplierCard";
+import { CategoryArt } from "@/components/CategoryArt";
+import { brand, sellMessage, whatsappLink } from "@/config/brand";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/")({
@@ -18,93 +17,195 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+// Vitrine pública primeiro: quem recebe o link vê fornecedores, categorias e
+// busca sem login. O Pix libera só o contato (ver /entrar e o perfil).
 function Index() {
   const [query, setQuery] = useState("");
   const debounced = useDebounced(query.trim(), 350);
   const search = useQuery(searchQuery(debounced));
+  const counts = useQuery(countsQuery());
   const all = useInfiniteQuery(allQuery());
   const items = all.data?.pages.flatMap((p) => p.items) ?? [];
+  const featured = items.filter((s) => s.featured);
   const results = search.data ?? [];
   const searching = query.trim() !== "";
   const contacts = useContacts(items.map((s) => s.id));
-  // Primeira visita de quem não entrou: mostra a tela de boas-vindas uma vez.
-  const { user } = useAccess();
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (user !== null) return;
-    try {
-      if (!localStorage.getItem("ox-welcome")) void navigate({ to: "/entrar", replace: true });
-    } catch { /* sem armazenamento */ }
-  }, [user, navigate]);
+  const total = counts.data ? Object.values(counts.data).reduce((a, b) => a + b, 0) : undefined;
+  const phones = (id: string) => (contacts.loggedIn ? (contacts.map[id] ?? []) : undefined);
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-1 rounded-2xl bg-secondary px-5 py-5">
-        <h1 className="text-3xl leading-tight font-bold">Fornecedores para a sua ótica</h1>
-        <p className="text-lg text-muted-foreground">Armações, lentes, solares e mais. Entre e chame direto no WhatsApp.</p>
-      </div>
-
-      <div>
-        <label htmlFor="busca" className="sr-only">Procurar fornecedor</label>
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-6 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input
-            id="busca"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Procurar fornecedor"
-            className="min-h-14 w-full rounded-xl border-2 border-border bg-card pr-3 pl-11 text-lg outline-hidden focus:border-primary"
-          />
+    <div className="space-y-10">
+      {/* Proposta + busca + ação principal */}
+      <section className="-mx-4 space-y-5 bg-primary px-5 pt-8 pb-7 text-primary-foreground md:mx-0 md:rounded-3xl md:px-10 md:py-12">
+        <div className="max-w-2xl space-y-3">
+          <h1 className="text-4xl leading-tight font-bold md:text-5xl">{brand.slogan}</h1>
+          <p className="text-lg opacity-90 md:text-xl">
+            Armações, lentes, solares e mais, de fornecedores de todo o Brasil.
+            {total ? ` São ${total} fornecedores para você comparar.` : ""} Ver a vitrine é grátis.
+          </p>
         </div>
-      </div>
-
-      <nav aria-label="Categorias">
-        <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-          {categories.map((c) => (
-            <li key={c.id} className="shrink-0">
-              <Link
-                to="/categoria/$id"
-                params={{ id: c.id }}
-                className="flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-base font-bold whitespace-nowrap shadow-sm active:bg-secondary"
-              >
-                {c.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {searching ? (
-        <ul className="space-y-2" aria-live="polite">
-          {(search.isFetching || debounced !== query.trim()) && <li className="py-2">Procurando...</li>}
-          {search.isError && <li className="py-2">Não deu para procurar. Confira sua internet.</li>}
-          {search.isSuccess && debounced === query.trim() && !search.isFetching && results.length === 0 && (
-            <li className="py-2">Nenhum fornecedor com esse nome.</li>
+        <div className="max-w-2xl">
+          <label htmlFor="busca" className="sr-only">Procurar fornecedor</label>
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input
+              id="busca"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Procurar por nome, cidade ou produto"
+              className="min-h-14 w-full rounded-xl border-2 border-transparent bg-card pr-3 pl-12 text-lg text-foreground outline-hidden focus:border-accent"
+            />
+          </div>
+          {searching && (
+            <ul className="mt-2 space-y-2" aria-live="polite">
+              {(search.isFetching || debounced !== query.trim()) && <li className="py-2">Procurando...</li>}
+              {search.isError && <li className="py-2">Não deu para procurar. Confira sua internet.</li>}
+              {search.isSuccess && debounced === query.trim() && !search.isFetching && results.length === 0 && (
+                <li className="py-2">Nenhum fornecedor encontrado. Tente outra palavra.</li>
+              )}
+              {results.map((s) => (
+                <li key={s.id}>
+                  <Link
+                    to="/fornecedor/$id"
+                    params={{ id: s.id }}
+                    className="flex min-h-14 flex-col justify-center rounded-xl bg-card px-4 py-2 text-foreground"
+                  >
+                    <span className="font-bold">{s.name}</span>
+                    <span className="text-muted-foreground">{placeText(s)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
-          {results.map((s) => (
-            <li key={s.id}>
-              <Link
-                to="/fornecedor/$id"
-                params={{ id: s.id }}
-                className="flex min-h-14 flex-col justify-center rounded-xl border border-border bg-card px-4 py-2"
-              >
-                <span className="font-bold">{s.name}</span>
-                <span className="text-muted-foreground">{placeText(s)}</span>
-              </Link>
-            </li>
-          ))}
+        </div>
+        <a
+          href="#fornecedores"
+          className="flex min-h-[60px] max-w-2xl items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground"
+        >
+          Ver fornecedores
+        </a>
+      </section>
+
+      {/* Faixa de confiança */}
+      <section aria-label="Como funciona" className="grid gap-3 sm:grid-cols-3">
+        {[
+          { icon: MessageCircle, title: "WhatsApp direto", text: "Você fala com o fornecedor, sem intermediário." },
+          { icon: BadgeCheck, title: "Pagamento único", text: `${brand.accessPrice} uma vez só, sem mensalidade.` },
+          { icon: Smartphone, title: "Feito para o celular", text: "Botões grandes e linguagem simples." },
+        ].map(({ icon: Icon, title, text }) => (
+          <div key={title} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+              <Icon className="size-6" aria-hidden />
+            </span>
+            <span>
+              <span className="block text-lg font-bold">{title}</span>
+              <span className="block text-muted-foreground">{text}</span>
+            </span>
+          </div>
+        ))}
+      </section>
+
+      {/* Categorias com contagem real */}
+      <section aria-labelledby="categorias" className="space-y-4">
+        <h2 id="categorias" className="text-3xl font-bold">O que você procura?</h2>
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {categories.map((c) => {
+            const n = counts.data?.[c.id];
+            return (
+              <li key={c.id}>
+                <Link
+                  to="/categoria/$id"
+                  params={{ id: c.id }}
+                  className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm active:bg-secondary"
+                >
+                  <CategoryArt category={c.id} className="aspect-[16/7] w-full p-2" />
+                  <span className="space-y-0.5 p-4">
+                    <span className="block text-lg leading-tight font-bold">{c.label}</span>
+                    <span className="block text-muted-foreground">{c.desc}</span>
+                    {n !== undefined && (
+                      <span className="block font-bold text-primary">
+                        {n} {n === 1 ? "fornecedor" : "fornecedores"}
+                      </span>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
-      ) : (
-        <section aria-live="polite">
-          {all.isPending && <p className="py-2">Carregando...</p>}
-          {all.isError && <p className="py-2">Não deu para carregar. Confira sua internet.</p>}
+      </section>
+
+      {/* Destaques */}
+      {featured.length > 0 && (
+        <section aria-labelledby="destaques" className="space-y-4">
+          <h2 id="destaques" className="text-3xl font-bold">Fornecedores em destaque</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.slice(0, 6).map((s) => (
+              <li key={s.id}>
+                <SupplierCard supplier={s} phones={phones(s.id)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* Preço em 3 passos */}
+      <section aria-labelledby="preco" className="space-y-5 rounded-3xl bg-secondary p-5 md:p-8">
+        <h2 id="preco" className="text-3xl font-bold">Para falar com o fornecedor</h2>
+        <div className="grid items-start gap-5 md:grid-cols-[1fr_auto]">
+          <ol className="space-y-3">
+            {[
+              "Entre com sua conta Google",
+              `Ative com Pix: ${brand.accessPrice}, pagamento único`,
+              "Chame direto quem vende, no WhatsApp",
+            ].map((t, i) => (
+              <li key={t} className="flex items-center gap-3 text-lg">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card font-bold text-primary">{i + 1}</span> {t}
+              </li>
+            ))}
+          </ol>
+          <div className="rounded-2xl bg-card p-5 text-center shadow-sm md:min-w-64">
+            <p className="text-muted-foreground">Acesso aos contatos</p>
+            <p className="text-4xl font-black">{brand.accessPrice}</p>
+            <p className="pb-4 text-muted-foreground">uma vez só, sem mensalidade</p>
+            <Link
+              to="/entrar"
+              className="flex min-h-[60px] items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground"
+            >
+              Liberar contatos
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Lista completa */}
+      <section id="fornecedores" aria-labelledby="lista" className="scroll-mt-24 space-y-4">
+        <h2 id="lista" className="text-3xl font-bold">Todos os fornecedores</h2>
+        <nav aria-label="Categorias">
+          <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            {categories.map((c) => (
+              <li key={c.id} className="shrink-0">
+                <Link
+                  to="/categoria/$id"
+                  params={{ id: c.id }}
+                  className="flex min-h-12 items-center rounded-full border border-border bg-card px-4 text-base font-bold whitespace-nowrap shadow-sm active:bg-secondary"
+                >
+                  {c.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div aria-live="polite">
+          {all.isPending && <p className="py-2 text-lg">Carregando...</p>}
+          {all.isError && <p className="py-2 text-lg">Não deu para carregar. Confira sua internet.</p>}
           {all.isSuccess && items.length === 0 && <p className="py-2 text-lg">Ainda não temos fornecedores aqui. Volte em breve.</p>}
           {items.length > 0 && (
-            <ul className="space-y-4">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((s) => (
                 <li key={s.id}>
-                  <SupplierCard supplier={s} phones={contacts.loggedIn ? (contacts.map[s.id] ?? []) : undefined} />
+                  <SupplierCard supplier={s} phones={phones(s.id)} />
                 </li>
               ))}
             </ul>
@@ -119,8 +220,31 @@ function Index() {
               {all.isFetchingNextPage ? "Carregando..." : "Ver mais fornecedores"}
             </button>
           )}
-        </section>
-      )}
+        </div>
+      </section>
+
+      {/* Cadastro de fornecedor */}
+      <section className="space-y-3 rounded-3xl bg-primary p-5 text-primary-foreground md:p-8">
+        <h2 className="flex items-center gap-2 text-3xl font-bold">
+          <Store className="size-8" aria-hidden /> Você vende para óticas?
+        </h2>
+        <p className="max-w-2xl text-lg opacity-90">
+          Entre para a lista do {brand.name} e receba pedidos direto no seu WhatsApp, de óticas de todo o Brasil.
+        </p>
+        <a
+          href={whatsappLink(brand.supportWhatsapp, sellMessage)}
+          target="_blank"
+          rel="noreferrer"
+          className="flex min-h-[60px] max-w-md items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground"
+        >
+          Quero cadastrar minha empresa
+        </a>
+      </section>
+
+      <footer className="space-y-1 pb-2 text-center text-muted-foreground">
+        <p className="font-bold text-foreground">{brand.name}</p>
+        <p>{brand.domain} · {brand.slogan}</p>
+      </footer>
     </div>
   );
 }

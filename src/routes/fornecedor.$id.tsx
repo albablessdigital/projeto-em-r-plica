@@ -37,6 +37,7 @@ function SupplierPage() {
   const { isSaved, toggle, ready } = useSaved();
   const saved = ready && isSaved(s.id);
   const [zoom, setZoom] = useState<string | null>(null);
+  const [photo, setPhoto] = useState(0);
   const contacts = useContacts([s.id]);
   const loggedIn = contacts.loggedIn;
   const needsPayment = contacts.needsPayment;
@@ -65,7 +66,7 @@ function SupplierPage() {
   const action = "flex min-h-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-secondary px-1 text-center text-sm font-bold text-foreground";
 
   return (
-    <div className="-mx-4 -mt-5 pb-6">
+    <div className="-mx-4 -mt-5 pb-6 md:mx-auto md:max-w-3xl">
       <div className="px-4 pt-3">
         <button
           type="button"
@@ -76,12 +77,37 @@ function SupplierPage() {
         </button>
       </div>
 
-      {s.photos.length === 0 && <CategoryArt category={s.category} className="mx-4 mb-4 aspect-[16/7] rounded-xl p-3" />}
+      {s.photos.length === 0 ? (
+        <CategoryArt category={s.category} className="mx-4 mb-4 aspect-[16/7] rounded-2xl p-3" />
+      ) : (
+        <div className="px-4 pb-4">
+          <button type="button" onClick={() => setZoom(s.photos[photo] ?? s.photos[0]!)} className="block w-full" aria-label="Ampliar foto">
+            <span className="relative block aspect-[16/9] w-full overflow-hidden rounded-2xl bg-secondary">
+              <img src={s.photos[photo] ?? s.photos[0]} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-xl" />
+              <img src={s.photos[photo] ?? s.photos[0]} alt={`Foto de ${s.name}`} className="relative size-full object-contain p-3" />
+            </span>
+          </button>
+          {s.photos.length > 1 && (
+            <ul className="flex gap-2 overflow-x-auto pt-2" aria-label="Fotos do fornecedor">
+              {s.photos.map((src, i) => (
+                <li key={src + i} className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setPhoto(i)}
+                    aria-pressed={photo === i}
+                    aria-label={`Ver foto ${i + 1}`}
+                    className={`block overflow-hidden rounded-lg border-4 ${photo === i ? "border-primary" : "border-transparent"}`}
+                  >
+                    <img src={src} alt="" loading="lazy" width={96} height={96} className="size-20 bg-muted object-cover" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       <div className="flex flex-col items-center gap-1 px-4 pb-5 text-center">
-        <div className="grid size-24 place-items-center overflow-hidden rounded-full border-4 border-background bg-secondary text-3xl font-bold text-primary shadow">
-          {s.photos[0] ? <img src={s.photos[0]} alt="" className="size-full bg-white object-contain p-1" /> : s.name.slice(0, 1).toUpperCase()}
-        </div>
         <h1 className="mt-2 text-2xl leading-tight font-bold">{s.name}</h1>
         {loggedIn && first && <p className="text-xl text-muted-foreground">{formatPhone(first.number)}</p>}
         {place && <p className="text-muted-foreground">{place}</p>}
@@ -119,49 +145,28 @@ function SupplierPage() {
         </button>
       </div>
 
-      {s.photos.length > 1 && (
-        <Block title={`Fotos do catálogo (${s.photos.length})`}>
-          <div className="flex snap-x gap-2 overflow-x-auto px-4 py-2">
-            {s.photos.map((src, i) => (
-              <button key={src + i} type="button" onClick={() => setZoom(src)} className="shrink-0 snap-start" aria-label={`Ampliar foto ${i + 1}`}>
-                <img
-                  src={src}
-                  alt={`Foto ${i + 1} de ${s.name}`}
-                  width={288}
-                  height={288}
-                  loading="lazy"
-                  className="size-36 rounded-lg bg-muted object-cover"
-                />
-              </button>
-            ))}
-          </div>
-        </Block>
-      )}
-
       <Block>
         <Line icon={Tag} label="Categorias" value={tagList([categoryLabel(s.category), ...s.subcategories])} />
         {loggedIn && placeInfo?.address && <Line icon={MapPin} label="Endereço" value={placeInfo.address} />}
         {s.description && <About text={s.description} />}
       </Block>
 
-      {conditions.some((c) => c.value !== ASK) ? (
-        <Block title="Condições">
-          {conditions.filter((c) => c.value !== ASK).map((c) => (
-            <Line key={c.label} icon={c.icon} label={c.label} value={c.value} />
-          ))}
-        </Block>
-      ) : null}
+      <Block title="Condições">
+        {conditions.map((c) => (
+          <Line key={c.label} icon={c.icon} label={c.label} value={c.value} />
+        ))}
+      </Block>
 
       <Block title="Contatos">
         {!loggedIn ? (
           <div className="space-y-3 px-4 py-3">
             <p className="flex items-start gap-3 text-lg">
               <Lock className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
-              O endereço, os telefones e o WhatsApp ficam liberados depois que você entra e ativa a conta.
+              O endereço, os telefones e o WhatsApp ficam liberados depois que você entra e ativa a conta por {brand.accessPrice}, uma vez só e sem mensalidade.
             </p>
             {needsPayment ? (
               <Link to="/entrar" className="flex min-h-[60px] items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
-                Liberar acesso por R$ 47,90
+                Liberar acesso por {brand.accessPrice}
               </Link>
             ) : (
               <GoogleButton redirectTo={`/fornecedor/${s.id}`} label="Entrar com Google para ver" />
@@ -170,7 +175,11 @@ function SupplierPage() {
         ) : phones.length === 0 ? (
           <p className="px-4 py-3 text-lg text-muted-foreground">Sem contato cadastrado.</p>
         ) : (
-          phones.map((p) => {
+          <>
+          <p className="px-4 py-3 text-lg text-muted-foreground">
+            Toque em um número para chamar. A mensagem já vai pronta: “{message}”
+          </p>
+          {phones.map((p) => {
             const Icon = p.whatsapp ? MessageCircle : Phone;
             return (
               <a
@@ -187,7 +196,8 @@ function SupplierPage() {
                 </span>
               </a>
             );
-          })
+          })}
+          </>
         )}
       </Block>
 

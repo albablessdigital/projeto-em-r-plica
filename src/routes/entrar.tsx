@@ -15,7 +15,7 @@ export const Route = createFileRoute("/entrar")({
   component: Entrar,
 });
 
-const PRICE = "R$ 47,90";
+const PRICE = brand.accessPrice;
 
 function maskDoc(v: string) {
   const d = onlyDigits(v).slice(0, 14);
@@ -46,7 +46,7 @@ function Help() {
 
 function Welcome() {
   useEffect(() => {
-    try { localStorage.setItem("ox-welcome", "1"); } catch { /* sem armazenamento */ }
+    try { localStorage.setItem("hub-welcome", "1"); } catch { /* sem armazenamento */ }
   }, []);
   const steps = [
     "Entre com sua conta Google",
@@ -56,8 +56,8 @@ function Welcome() {
   return (
     <div className="-mx-4 -mt-4 space-y-5 pb-4">
       <div className="space-y-3 bg-primary px-5 pt-8 pb-7 text-primary-foreground">
-        <div className="grid size-12 place-items-center rounded-lg bg-[#FFC83D] text-xl font-black text-[#14181F]">{brand.logoText}</div>
-        <h1 className="text-3xl leading-tight font-bold">Quem vende para ótica, num lugar só.</h1>
+        <div className="grid size-12 place-items-center rounded-lg bg-accent text-lg font-black text-accent-foreground">{brand.logoText}</div>
+        <h1 className="text-3xl leading-tight font-bold">{brand.slogan}</h1>
         <p className="text-lg opacity-90">Armações, lentes, solares e mais, com WhatsApp direto.</p>
       </div>
       <div className="space-y-5 px-4">
@@ -68,10 +68,10 @@ function Welcome() {
             </li>
           ))}
         </ol>
-        <GoogleButton redirectTo="/entrar" />
-        <Link to="/" className="flex min-h-12 items-center justify-center font-bold text-primary underline">
-          Ver a vitrine antes de entrar
+        <Link to="/" className="flex min-h-[60px] items-center justify-center rounded-xl bg-accent px-4 text-lg font-bold text-accent-foreground">
+          Ver fornecedores grátis
         </Link>
+        <GoogleButton redirectTo="/entrar" />
         <Help />
       </div>
     </div>

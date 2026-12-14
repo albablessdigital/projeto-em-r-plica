@@ -1,15 +1,17 @@
 // Única fonte da marca. Nenhum destes valores pode ser escrito em outro arquivo.
 export const brand = {
-  name: "Projeto OX",
-  shortName: "OX",
-  slogan: "Fornecedores para sua ótica, fácil de achar.",
+  name: "Óptica Hub",
+  shortName: "Hub",
+  slogan: "Quem vende para ótica, num lugar só.",
   description:
-    "Lista simples de fornecedores para óticas no Brasil: armações, solares, lentes, acessórios e mais.",
-  domain: "projetoox.com.br",
-  supportEmail: "contato@projetoox.com.br",
-  // Número fictício (somente dígitos, com DDI 55)
+    "Lista simples de fornecedores para óticas no Brasil: armações, solares, lentes, acessórios e mais. Veja a vitrine grátis e libere o contato direto no WhatsApp.",
+  domain: "opticahub.com.br",
+  supportEmail: "contato@opticahub.com.br",
+  // Número fictício (somente dígitos, com DDI 55) — trocar pelo WhatsApp real de suporte.
   supportWhatsapp: "5511900000000",
-  logoText: "OX",
+  logoText: "ÓH",
+  // Acesso aos contatos: Pix único, sem mensalidade.
+  accessPrice: "R$ 47,90",
   colors: {
     primary: "#0A6B5C",
     text: "#14181F",
@@ -28,6 +30,7 @@ export function whatsappLink(phone: string, message: string) {
 export const supplierMessage = `Olá! Vi vocês no ${brand.name} e quero saber os preços.`;
 export const supplierMessageEn = `Hello! I found you on ${brand.name} and would like to know your prices.`;
 export const supportMessage = `Olá! Preciso de ajuda com o ${brand.name}.`;
+export const sellMessage = `Olá! Vendo para óticas e quero cadastrar minha empresa no ${brand.name}.`;
 
 export function pageTitle(page?: string) {
   return page ? `${page} | ${brand.name}` : `${brand.name} — ${brand.slogan}`;

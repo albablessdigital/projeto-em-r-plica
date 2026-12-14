@@ -36,7 +36,7 @@ function SavedPage() {
           </Link>
         </div>
       )}
-      <ul className="space-y-4">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((s) => (
           <li key={s.id}>
             <SupplierCard supplier={s} phones={contacts.loggedIn ? (contacts.map[s.id] ?? []) : undefined} />
