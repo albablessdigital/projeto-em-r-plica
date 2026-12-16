@@ -22,6 +22,7 @@ import { Route as ApiAsaasWebhookRouteImport } from './routes/api/asaas-webhook'
 import { Route as CategoriaIdRouteImport } from './routes/categoria.$id'
 import { Route as FornecedorIdRouteImport } from './routes/fornecedor.$id'
 import { Route as AdminFornecedorIdRouteImport } from './routes/admin.fornecedor.$id'
+import { Route as ApiPublicPainelMetricasRouteImport } from './routes/api/public/painel/metricas'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +89,11 @@ const AdminFornecedorIdRoute = AdminFornecedorIdRouteImport.update({
   path: '/fornecedor/$id',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiPublicPainelMetricasRoute = ApiPublicPainelMetricasRouteImport.update({
+  id: '/api/public/painel/metricas',
+  path: '/api/public/painel/metricas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/fornecedor/$id': typeof AdminFornecedorIdRoute
+  '/api/public/painel/metricas': typeof ApiPublicPainelMetricasRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin': typeof AdminIndexRoute
   '/admin/fornecedor/$id': typeof AdminFornecedorIdRoute
+  '/api/public/painel/metricas': typeof ApiPublicPainelMetricasRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin/': typeof AdminIndexRoute
   '/admin/fornecedor/$id': typeof AdminFornecedorIdRoute
+  '/api/public/painel/metricas': typeof ApiPublicPainelMetricasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/fornecedor/$id'
     | '/admin/'
     | '/admin/fornecedor/$id'
+    | '/api/public/painel/metricas'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/fornecedor/$id'
     | '/admin'
     | '/admin/fornecedor/$id'
+    | '/api/public/painel/metricas'
   id:
     | '__root__'
     | '/'
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/fornecedor/$id'
     | '/admin/'
     | '/admin/fornecedor/$id'
+    | '/api/public/painel/metricas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   ApiAsaasWebhookRoute: typeof ApiAsaasWebhookRoute
   CategoriaIdRoute: typeof CategoriaIdRoute
   FornecedorIdRoute: typeof FornecedorIdRoute
+  ApiPublicPainelMetricasRoute: typeof ApiPublicPainelMetricasRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -286,6 +299,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminFornecedorIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/public/painel/metricas': {
+      id: '/api/public/painel/metricas'
+      path: '/api/public/painel/metricas'
+      fullPath: '/api/public/painel/metricas'
+      preLoaderRoute: typeof ApiPublicPainelMetricasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -315,6 +335,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAsaasWebhookRoute: ApiAsaasWebhookRoute,
   CategoriaIdRoute: CategoriaIdRoute,
   FornecedorIdRoute: FornecedorIdRoute,
+  ApiPublicPainelMetricasRoute: ApiPublicPainelMetricasRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
