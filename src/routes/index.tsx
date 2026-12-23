@@ -94,7 +94,7 @@ function Index() {
           </section>
           {!hasAccess && (
             <p className="text-muted-foreground">
-              Acesso a todos: <b className="text-foreground">{brand.accessPrice}, uma vez só.</b>
+              Acesso a todos: <b className="text-foreground">{brand.accessPrice}, uma vez só.</b> Só o PDF: {brand.pdfPrice}.
               <Link to="/entrar" className="flex min-h-11 items-center font-bold text-primary">Como funciona</Link>
             </p>
           )}

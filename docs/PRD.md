@@ -13,7 +13,8 @@ App instalável no celular (PWA) com um catálogo de fornecedores para óticas d
 - Login com Google e Pix único de R$ 47,90 para liberar nome, foto, endereço e contatos.
 - Salvar fornecedores (no próprio aparelho).
 - Painel admin: cadastro, importação por planilha, publicação em lote, validação de contatos.
-- Estorno tira o acesso automaticamente.
+- Três compras no Pix: Acesso + PDF (R$ 47,90), só o PDF com 50 fornecedores (R$ 29,90) e complemento do PDF para o app (R$ 18,00).
+- Estorno tira o que foi comprado (o PDF já baixado fica com a pessoa).
 
 ## O que NÃO faz
 - Não vende produtos nem intermedia pedidos.

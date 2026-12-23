@@ -190,6 +190,11 @@ function SupplierProfile({ s }: { s: Supplier }) {
         )}
       </div>
 
+      {paid && (
+        <Link to="/entrar" className="flex min-h-14 items-center justify-center rounded-lg bg-secondary px-4 text-center font-bold">
+          Seu PDF está pronto na tela Conta
+        </Link>
+      )}
       {paid && <InstallCard />}
 
       {zoom && (

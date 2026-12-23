@@ -1,7 +1,7 @@
 import { brand } from "@/config/brand";
+import { chargeRef, PRICES, type Product } from "./payment-rules";
 
 // Conversa com o Asaas. Só roda no servidor. A chave nunca vai para o navegador.
-export const ACCESS_PRICE = brand.accessPriceValue; // nunca vem do navegador
 
 export function asaasEnabled() {
   return !!process.env["ASAAS_API_KEY"];
@@ -31,17 +31,20 @@ async function call<T>(path: string, init?: { method?: string; body?: unknown })
 export const createCustomer = (name: string, cpfCnpj: string, email?: string) =>
   call<{ id: string }>("/customers", { method: "POST", body: { name, cpfCnpj, email, notificationDisabled: true } });
 
-export function createPixPayment(customer: string, userId: string) {
+const names: Record<Product, string> = { acesso: "Acesso + PDF", pdf: "PDF", upgrade: "Acesso (complemento do PDF)" };
+
+// O preço sai da tabela do servidor, nunca do navegador.
+export function createPixPayment(customer: string, userId: string, product: Product) {
   const due = new Date(Date.now() + 24 * 3600 * 1000).toISOString().slice(0, 10);
   return call<{ id: string; status: string }>("/payments", {
     method: "POST",
     body: {
       customer,
       billingType: "PIX",
-      value: ACCESS_PRICE,
+      value: PRICES[product],
       dueDate: due,
-      description: `Acesso ${brand.name}`,
-      externalReference: userId,
+      description: `${brand.name}: ${names[product]}`,
+      externalReference: chargeRef(userId, product),
     },
   });
 }

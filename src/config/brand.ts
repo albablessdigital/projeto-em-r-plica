@@ -9,9 +9,15 @@ export const brand = {
   supportEmail: "contato@opticahub.com.br",
   // Número fictício (somente dígitos, com DDI 55) — trocar pelo WhatsApp real de suporte.
   supportWhatsapp: "5511900000000",
-  // Acesso aos contatos: Pix único, sem mensalidade. Mude os dois juntos (há teste que confere).
+  // Preços: Pix único, sem mensalidade. Mude o texto e o número juntos (há teste que confere).
+  // access = app com todos + PDF. pdf = só o PDF. upgrade = quem tem o PDF e quer o app.
   accessPrice: "R$ 47,90",
   accessPriceValue: 47.9,
+  pdfPrice: "R$ 29,90",
+  pdfPriceValue: 29.9,
+  upgradePrice: "R$ 18,00",
+  upgradePriceValue: 18,
+  pdfSuppliers: 50,
   // Cores tiradas do logo. O verde é só do WhatsApp e do que é grátis ou já liberado.
   colors: {
     primary: "#1F5FA8",

@@ -18,7 +18,8 @@ export function useAccess() {
     failed: !!user && q.isError && !q.data,
     enabled: q.data?.enabled ?? false,
     hasAccess: !!user && (q.data?.hasAccess ?? false),
-    pix: q.data?.pix ?? null,
+    hasPdf: !!user && (q.data?.hasPdf ?? false),
+    pix: q.data?.pix ?? {},
     refetch: q.refetch,
   };
 }

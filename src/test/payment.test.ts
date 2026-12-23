@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brand } from "@/config/brand";
-import { paymentOutcome, pixExpiry } from "@/lib/payment-rules";
+import { chargeRef, paymentOutcome, pixExpiry, PRICES, productFor, readChargeRef } from "@/lib/payment-rules";
 import { productTags, shipsText } from "@/lib/supplier-text";
 import { waDigits, webUrl, type Supplier } from "@/lib/supplier-model";
 
@@ -37,7 +37,7 @@ function from(name: string) {
   };
 }
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: (n: string) => from(n) } }));
-vi.mock("@/lib/asaas.server", () => ({ ACCESS_PRICE: 47.9, getPayment: async () => pay }));
+vi.mock("@/lib/asaas.server", () => ({ getPayment: async () => pay }));
 
 const user = "11111111-1111-4111-8111-111111111111";
 const sync = async () => (await import("@/lib/access.server")).syncPayment("pay_1");
@@ -81,8 +81,41 @@ describe("Pagamento", () => {
   it("valor menor que o preço não libera", () => {
     expect(paymentOutcome({ status: "RECEIVED", value: 1 }, 47.9)).toBe("pending");
   });
-  it("o preço escrito é o mesmo que é cobrado", () => {
-    expect(brand.accessPrice).toBe(`R$ ${brand.accessPriceValue.toFixed(2).replace(".", ",")}`);
+  it("só o PDF não libera o app; o complemento de R$ 18 libera", async () => {
+    t["pix_charges"] = [{ user_id: user, asaas_payment_id: "pay_1", status: "PENDING", value: 29.9, product: "pdf" }];
+    pay["value"] = 29.9;
+    expect(await sync()).toBe("paid");
+    expect(t["user_access"] ?? []).toHaveLength(0);
+    expect(t["pix_charges"][0]!["status"]).toBe("RECEIVED");
+    expect(t["asaas_events"]).toHaveLength(1);
+
+    t["pix_charges"] = [{ user_id: user, asaas_payment_id: "pay_1", status: "PENDING", value: 18, product: "upgrade" }];
+    pay["value"] = 18;
+    expect(await sync()).toBe("paid");
+    expect(t["user_access"]).toHaveLength(1);
+  });
+  it("pagar R$ 29,90 numa cobrança de acesso completo não libera", async () => {
+    pay["value"] = 29.9;
+    expect(await sync()).toBe("pending");
+    expect(t["user_access"] ?? []).toHaveLength(0);
+  });
+  it("cada plano tem o produto certo", () => {
+    expect(productFor("acesso", false)).toBe("acesso");
+    expect(productFor("acesso", true)).toBe("upgrade");
+    expect(productFor("pdf", false)).toBe("pdf");
+    expect(readChargeRef(chargeRef(user, "pdf"))).toEqual({ userId: user, product: "pdf" });
+    expect(readChargeRef("pedido 123")).toBeNull();
+  });
+  it("os preços escritos são os mesmos que são cobrados", () => {
+    const text = (v: number) => `R$ ${v.toFixed(2).replace(".", ",")}`;
+    expect(brand.accessPrice).toBe(text(PRICES.acesso));
+    expect(brand.pdfPrice).toBe(text(PRICES.pdf));
+    expect(brand.upgradePrice).toBe(text(PRICES.upgrade));
+    expect(PRICES.pdf + PRICES.upgrade).toBeCloseTo(PRICES.acesso);
+  });
+  it("o PDF tem 50 fornecedores, sem repetir", async () => {
+    const { pdfEdition } = await import("@/data/pdf-edition.server");
+    expect(new Set(pdfEdition.supplierIds).size).toBe(brand.pdfSuppliers);
   });
   it("lê a validade do Pix no horário de Brasília e não quebra se faltar", () => {
     expect(pixExpiry("2026-12-24 23:59:59")).toBe("2026-12-25T02:59:59.000Z");

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
@@ -6,19 +7,25 @@ import { HiddenName } from "@/components/SupplierRow";
 import { brand } from "@/config/brand";
 import { countsQuery } from "@/lib/supplier-queries";
 import { productTags } from "@/lib/supplier-text";
-import { unlockTarget } from "@/lib/unlock-target";
+import { chosenPlan, unlockTarget } from "@/lib/unlock-target";
 import type { Supplier } from "@/lib/supplier-model";
-import { useUser } from "@/hooks/use-user";
+import { useAccess } from "@/hooks/use-access";
+import { PlanPicker } from "@/components/PlanPicker";
+import type { Plan } from "@/lib/payment-rules";
 
 // O que a pessoa leva e quanto custa, antes de entrar.
 export function Offer({ supplier }: { supplier?: Supplier }) {
-  const user = useUser();
+  const { user, hasPdf } = useAccess();
+  const [plan, setPlan] = useState<Plan>("acesso");
   const { data: counts } = useQuery(countsQuery());
   const total = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : undefined;
   const free = counts?.["importacao"];
-  const remember = () => (supplier ? unlockTarget.set(supplier.id) : undefined);
+  const remember = () => {
+    chosenPlan.set(hasPdf ? "acesso" : plan);
+    if (supplier) unlockTarget.set(supplier.id);
+  };
   const gains = [
-    [total ? `Nome e foto dos ${total}` : "Nome e foto de todos", "Você sabe com quem está falando"],
+    [plan === "pdf" ? `Nome e foto de ${brand.pdfSuppliers}${total ? ` dos ${total}` : ""}` : total ? `Nome e foto dos ${total}` : "Nome e foto de todos", "Você sabe com quem está falando"],
     ["WhatsApp e telefone", "A mensagem já vai pronta"],
     ["Endereço e mapa", "Para comprar pessoalmente"],
   ];
@@ -34,7 +41,7 @@ export function Offer({ supplier }: { supplier?: Supplier }) {
       <h1 className="text-[2rem] leading-[1.02]">{supplier ? "Libere este e todos os outros" : "Fale direto com quem vende para ótica"}</h1>
       <ul>
         {gains.map(([title, text]) => (
-          <li key={title} className="flex gap-3 border-b border-border py-3">
+          <li key={title} className="flex gap-3 border-b border-border py-2.5">
             <Check className="mt-0.5 size-6 shrink-0 text-primary" strokeWidth={3} aria-hidden />
             <span>
               <span className="block text-[17px] font-bold">{title}</span>
@@ -43,10 +50,20 @@ export function Offer({ supplier }: { supplier?: Supplier }) {
           </li>
         ))}
       </ul>
-      <p className="flex flex-wrap items-baseline gap-x-3 pt-2">
-        <span className="font-display text-5xl leading-none whitespace-nowrap">{brand.accessPrice}</span>
-        <span className="text-muted-foreground">uma vez só, no Pix</span>
-      </p>
+      {hasPdf ? (
+        <p>
+          <span className="block text-muted-foreground">Você já tem o PDF. Complete e leve o app:</span>
+          <span className="font-display text-5xl leading-tight whitespace-nowrap">{brand.upgradePrice}</span>{" "}
+          <span className="text-muted-foreground">uma vez só, no Pix</span>
+        </p>
+      ) : (
+        <PlanPicker value={plan} onChange={setPlan} total={total} />
+      )}
+      {supplier && plan === "pdf" && !hasPdf && (
+        <p role="status" className="rounded-lg border-2 border-primary p-3 font-semibold">
+          Este fornecedor pode não estar no PDF. Para falar com ele, escolha Acesso + PDF.
+        </p>
+      )}
       {user ? (
         <Link to="/entrar" onClick={remember} className="flex min-h-[58px] items-center justify-center rounded-lg bg-primary px-4 text-lg font-bold text-primary-foreground">
           Continuar para o Pix

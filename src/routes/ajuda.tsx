@@ -11,7 +11,9 @@ export const Route = createFileRoute("/ajuda")({
 const faq = [
   { q: "Como falo com um fornecedor?", a: "Entre com a sua conta Google, ative com o Pix, abra o fornecedor e toque em “WhatsApp”. A mensagem já vai pronta." },
   { q: "Por que preciso entrar?", a: "O nome, a foto, o endereço e o contato dos fornecedores só aparecem para quem entrou e ativou a conta. Sem ativar, você vê as categorias e as condições de cada fornecedor." },
-  { q: "Preciso pagar para usar?", a: `Ver as categorias e condições é grátis. O acesso completo, com nome, foto e contato dos fornecedores, custa ${brand.accessPrice}, em um único Pix, sem mensalidade. Você entra com o Google e paga na tela seguinte.` },
+  { q: "Preciso pagar para usar?", a: `Ver as categorias e condições é grátis. O acesso completo, com nome, foto e contato dos fornecedores, custa ${brand.accessPrice}, em um único Pix, sem mensalidade, e já vem com o PDF. Também dá para comprar só o PDF, com ${brand.pdfSuppliers} fornecedores, por ${brand.pdfPrice}. Você entra com o Google e paga na tela seguinte.` },
+  { q: "Qual a diferença entre o acesso e o PDF?", a: `No acesso você vê todos os fornecedores no app, com busca e números que a gente corrige quando mudam. O PDF tem ${brand.pdfSuppliers} fornecedores e fica como estava no dia em que você baixou. Quem comprou só o PDF pode completar depois por ${brand.upgradePrice}.` },
+  { q: "Onde baixo o meu PDF?", a: "Na tela “Conta”, sempre que quiser. Ele sai com o seu nome e é para o seu uso." },
   { q: "Paguei e não liberou. E agora?", a: "Abra a tela “Conta” e espere alguns segundos: ela confere o pagamento sozinha. Se não liberar, fale com a gente pelo botão acima." },
   { q: "Vendo para óticas. Como entro na lista?", a: "Chame a gente no WhatsApp pelo botão acima ou mande um e-mail. A gente cadastra sua empresa com foto, cidade e o que você vende." },
   { q: "Onde ficam meus salvos?", a: "Neste celular. Se trocar de aparelho, salve de novo." },

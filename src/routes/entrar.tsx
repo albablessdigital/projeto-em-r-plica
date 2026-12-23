@@ -1,7 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Offer } from "@/components/Offer";
-import { justPaid, markPaid, unlockTarget } from "@/lib/unlock-target";
-import { useEffect, useState } from "react";
+import { PdfCard } from "@/components/PdfCard";
+import { PlanPicker } from "@/components/PlanPicker";
+import { countsQuery } from "@/lib/supplier-queries";
+import type { Plan } from "@/lib/payment-rules";
+import { chosenPlan, justPaid, markPaid, unlockTarget } from "@/lib/unlock-target";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Check, Copy } from "lucide-react";
 import { InstallCard } from "@/components/InstallCard";
 import { useAccess } from "@/hooks/use-access";
@@ -17,8 +22,6 @@ export const Route = createFileRoute("/entrar")({
   component: Entrar,
 });
 
-const PRICE = brand.accessPrice;
-
 function maskDoc(v: string) {
   const d = onlyDigits(v).slice(0, 14);
   if (d.length <= 11) return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
@@ -29,6 +32,22 @@ function Entrar() {
   const a = useAccess();
   const navigate = useNavigate();
   const [target, setTarget] = useState<string | null>(null);
+  const [buying, setBuying] = useState(false);
+  // Já tinha o PDF e escolheu completar na página de um fornecedor: cai direto no Pix.
+  const first = useRef(true);
+  const loaded = !a.checking && !!a.user && !a.failed;
+  useEffect(() => {
+    if (!loaded || !first.current) return;
+    first.current = false;
+    if (a.hasPdf && chosenPlan.get() === "acesso") setBuying(true);
+  }, [loaded, a.hasPdf]);
+  const { refetch } = a;
+  const onPaid = useCallback(async () => {
+    chosenPlan.clear();
+    markPaid();
+    setBuying(false);
+    await refetch();
+  }, [refetch]);
   // Liberado: volta para o fornecedor que a pessoa queria ver.
   useEffect(() => {
     if (!a.hasAccess) return;
@@ -43,9 +62,10 @@ function Entrar() {
   if (!a.user) return <><Offer /><div className="pt-4"><Help /></div></>;
   if (a.failed) return <ErrorState onRetry={() => void a.refetch()} />;
   if (a.hasAccess) return <Ready email={a.user.email ?? ""} />;
+  if (a.hasPdf && !(buying && a.enabled)) return <PdfOnly email={a.user.email ?? ""} canPay={a.enabled} onUpgrade={() => setBuying(true)} />;
   if (!a.enabled) return <Soon email={a.user.email ?? ""} />;
   const meta = a.user.user_metadata;
-  return <Pay name={String(meta?.["full_name"] ?? meta?.["name"] ?? "")} pending={a.pix} onPaid={a.refetch} />;
+  return <Pay name={String(meta?.["full_name"] ?? meta?.["name"] ?? "")} hasPdf={a.hasPdf} pending={a.pix} onPaid={onPaid} />;
 }
 
 function SignOut() {
@@ -90,14 +110,23 @@ function Help() {
   );
 }
 
-function Pay({ name: initialName, pending, onPaid }: { name: string; pending: Pix | null; onPaid: () => Promise<unknown> }) {
+type PayProps = { name: string; hasPdf: boolean; pending: Partial<Record<Plan, Pix | null>>; onPaid: () => Promise<unknown> };
+
+function Pay({ name: initialName, hasPdf, pending, onPaid }: PayProps) {
+  const [plan, setPlan] = useState<Plan>("acesso");
+  useEffect(() => {
+    if (!hasPdf) setPlan(chosenPlan.get() ?? "acesso");
+  }, [hasPdf]);
+  const { data: counts } = useQuery(countsQuery());
+  const total = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : undefined;
+  const PRICE = hasPdf ? brand.upgradePrice : plan === "pdf" ? brand.pdfPrice : brand.accessPrice;
   const [name, setName] = useState(initialName);
   const [doc, setDoc] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [created, setCreated] = useState<Pix | null>(null);
+  const [created, setCreated] = useState<Partial<Record<Plan, Pix>>>({});
   const [copied, setCopied] = useState(false);
-  const pix = created ?? pending; // quem volta para esta tela continua no mesmo Pix
+  const pix = created[plan] ?? pending[plan] ?? null; // quem volta para esta tela continua no mesmo Pix
   const waiting = !!pix;
 
   // Confere se o Pix caiu: a cada 8 segundos e na hora em que a pessoa volta do app do banco.
@@ -108,8 +137,8 @@ function Pay({ name: initialName, pending, onPaid }: { name: string; pending: Pi
       if (running || document.visibilityState !== "visible") return;
       running = true;
       try {
-        if ((await checkPixPayment()).paid) {
-          markPaid();
+        const own = await checkPixPayment();
+        if (own.hasAccess || (own.hasPdf && !hasPdf)) {
           await onPaid();
         }
       } catch {
@@ -125,7 +154,14 @@ function Pay({ name: initialName, pending, onPaid }: { name: string; pending: Pi
       clearInterval(t);
       document.removeEventListener("visibilitychange", back);
     };
-  }, [waiting, onPaid]);
+  }, [waiting, hasPdf, onPaid]);
+
+  const choose = (p: Plan) => {
+    setPlan(p);
+    chosenPlan.set(p);
+    setCopied(false);
+    setError("");
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,12 +170,12 @@ function Pay({ name: initialName, pending, onPaid }: { name: string; pending: Pi
     if (!isValidCpfCnpj(doc)) return setError("CPF ou CNPJ inválido. Confira os números.");
     setBusy(true);
     try {
-      const r = await startPixPayment({ data: { name: name.trim(), cpfCnpj: onlyDigits(doc) } });
-      if (r.paid) {
-        markPaid();
-        await onPaid();
+      const r = await startPixPayment({ data: { plan, name: name.trim(), cpfCnpj: onlyDigits(doc) } });
+      if (r.paid) await onPaid();
+      else {
+        setCopied(false);
+        setCreated((c) => ({ ...c, [plan]: r.pix }));
       }
-      else setCreated(r.pix);
     } catch {
       setError("Não deu certo. Tente de novo.");
     } finally {
@@ -163,6 +199,18 @@ function Pay({ name: initialName, pending, onPaid }: { name: string; pending: Pi
         </div>
       </div>
       <h1 className="text-[2.1rem] leading-[1.02]">{pix ? "Copie o código e pague no app do seu banco" : "Só falta o CPF para gerar o Pix"}</h1>
+      {hasPdf ? (
+        <p className="text-muted-foreground">Você já tem o PDF. Por mais {PRICE}, leva o app com todos os fornecedores.</p>
+      ) : pix ? (
+        <p>
+          <b>{plan === "pdf" ? "Só o PDF" : "Acesso + PDF"}: {PRICE}.</b>{" "}
+          <button type="button" onClick={() => choose(plan === "pdf" ? "acesso" : "pdf")} className="min-h-11 font-bold text-primary underline">
+            Trocar para {plan === "pdf" ? `Acesso + PDF (${brand.accessPrice})` : `só o PDF (${brand.pdfPrice})`}
+          </button>
+        </p>
+      ) : (
+        <PlanPicker value={plan} onChange={choose} total={total} />
+      )}
       {!pix ? (
         <form onSubmit={submit} className="space-y-4">
           <label className="block space-y-1.5 text-base font-semibold">
@@ -206,6 +254,30 @@ function Pay({ name: initialName, pending, onPaid }: { name: string; pending: Pi
   );
 }
 
+// Comprou só o PDF: baixa aqui e pode completar para o app.
+function PdfOnly({ email, canPay, onUpgrade }: { email: string; canPay: boolean; onUpgrade: () => void }) {
+  return (
+    <div className="space-y-5 md:max-w-xl">
+      <h1 className="flex items-center gap-2 text-[2.1rem]">
+        <Check className="size-8 shrink-0 text-whatsapp" strokeWidth={3} aria-hidden /> {justPaid() ? "Pix recebido!" : "Sua conta"}
+      </h1>
+      <p className="text-muted-foreground">{email}</p>
+      <PdfCard />
+      {canPay && (
+        <section className="space-y-3 rounded-lg bg-secondary p-4">
+          <h2 className="text-2xl">Quer todos no app?</h2>
+          <p>Por mais {brand.upgradePrice}, uma vez só, você vê todos os fornecedores, com busca e números atualizados.</p>
+          <button type="button" onClick={onUpgrade} className="min-h-14 w-full rounded-lg border-2 border-primary bg-card px-4 text-lg font-bold text-primary">
+            Completar por {brand.upgradePrice}
+          </button>
+        </section>
+      )}
+      <SignOut />
+      <Help />
+    </div>
+  );
+}
+
 function Ready({ email }: { email: string }) {
   return (
     <div className="space-y-5 md:max-w-xl">
@@ -214,6 +286,7 @@ function Ready({ email }: { email: string }) {
       <Link to="/" className="flex min-h-[60px] items-center justify-center rounded-xl bg-primary px-4 text-lg font-bold text-primary-foreground">
         Ver fornecedores
       </Link>
+      <PdfCard />
       <InstallCard />
       <SignOut />
       <Help />
