@@ -16,7 +16,7 @@
 ## Pagamento (Stripe: Pix com R$ 5 de desconto, ou cartão)
 - [x] Código: /entrar (boas-vindas, Pix, conta liberada), servidor Stripe, webhook `/api/stripe-webhook`, `has_access`.
 - [x] Rodar `docs/sql/pagamento-1-enderecos.sql` (endereço e mapa numa tabela própria; coluna antiga zerada em 23/12).
-- [ ] Criar conta Stripe, ativar o Pix, guardar `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` como segredos no Lovable.
-- [ ] Cadastrar o webhook no Stripe: URL `/api/stripe-webhook`, eventos listados no AGENTS.md.
+- [x] Criar conta Stripe, ativar o Pix, guardar `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` como segredos no Lovable.
+- [x] Cadastrar o webhook no Stripe: URL `/api/stripe-webhook`, eventos listados no AGENTS.md.
 - [x] Trava de acesso no banco aplicada (via mascaramento-1-trava.sql, inclui o pagamento-2).
 - [ ] Teste real de Pix (sem sandbox, direto em produção) e estorno do teste.
