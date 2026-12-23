@@ -36,9 +36,3 @@ export function paymentNames(s: Pick<Supplier, "paymentMethods">) {
     return name === "Pix" ? name : name.toLowerCase();
   });
 }
-
-/** Nome em linhas de 1, 2 e 3 letras, como a tabela do exame de vista. Usado quando não há foto. */
-export function nameChart(name: string): string[] {
-  const letters = [...name.toUpperCase()].filter((c) => /[\p{L}\d]/u.test(c));
-  return [letters.slice(0, 1), letters.slice(1, 3), letters.slice(3, 6)].map((l) => l.join("")).filter(Boolean);
-}

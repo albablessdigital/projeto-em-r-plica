@@ -104,7 +104,7 @@ function SupplierProfile({ s }: { s: Supplier }) {
       </button>
 
       {!cover ? (
-        <NameChart name={s.name} className="aspect-[16/8] rounded-lg p-3" />
+        <NameChart name={s.name} text={s.chartText} className="aspect-[16/8] rounded-lg p-3" />
       ) : (
         <div>
           <button type="button" onClick={() => setZoom(cover)} className="block w-full" aria-label="Ampliar foto">

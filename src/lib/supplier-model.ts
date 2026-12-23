@@ -28,6 +28,7 @@ export interface Supplier {
   state: string;
   description: string;
   photos: string[];
+  chartText?: string; // palavras no lugar da foto, quando não há nenhuma
   paymentMethods: string[];
   instagramUrl?: string;
   minimumOrder?: string;

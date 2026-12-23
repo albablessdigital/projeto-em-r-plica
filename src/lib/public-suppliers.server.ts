@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getRequest } from "@tanstack/react-start/server";
 import type { Database, Tables } from "@/integrations/supabase/types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -76,6 +76,13 @@ export async function toSuppliers(rows: Row[], hasAccess: boolean): Promise<Supp
       });
   }
   const resolve = await signPhotos(rows.filter(visible));
+  // Palavras no lugar da foto, só de quem pode ser visto e não tem nenhuma.
+  const bare = rows.filter((r) => visible(r) && !r.cover_image_url && !r.gallery_urls.length).map((r) => r.id);
+  const chart = new Map<string, string>();
+  if (bare.length) {
+    const { data } = await (dbClient() as unknown as SupabaseClient).from("suppliers").select("id,chart_text").in("id", bare).not("chart_text", "is", null);
+    for (const c of data ?? []) chart.set(c.id as string, c.chart_text as string);
+  }
   return rows.map((r) => {
     if (!visible(r)) {
       // Mascarado: nada que identifique a empresa sai do servidor.
@@ -115,6 +122,8 @@ export async function toSuppliers(rows: Row[], hasAccess: boolean): Promise<Supp
       featured: r.featured,
       phones: freePhones.get(r.id) ?? [],
     };
+    const words = chart.get(r.id);
+    if (words) s.chartText = words;
     const site = webUrl(r.instagram_url);
     if (site) s.instagramUrl = site;
     if (r.minimum_order) s.minimumOrder = r.minimum_order;

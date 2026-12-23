@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert } from "@/integrations/supabase/types";
 import { isStoredPath, PHOTO_BUCKET, waDigits } from "./supplier-model";
@@ -167,4 +168,31 @@ export async function hideSuppliers(ids: string[]) {
   if (!ids.length) return;
   const { error } = await supabase.from("suppliers").update({ published: false }).in("id", ids);
   if (error) throw error;
+}
+
+// chart_text ainda não está nos tipos gerados pelo Lovable.
+const untyped = supabase as unknown as SupabaseClient;
+
+export interface NoPhotoSupplier {
+  id: string;
+  name: string;
+  published: boolean;
+  chart_text: string | null;
+}
+
+export async function listWithoutPhoto(): Promise<NoPhotoSupplier[]> {
+  const { data, error } = await untyped
+    .from("suppliers")
+    .select("id,name,published,chart_text,cover_image_url,gallery_urls")
+    .order("name");
+  if (error) throw error;
+  return (data as (NoPhotoSupplier & { cover_image_url: string | null; gallery_urls: string[] })[]).filter(
+    (s) => !s.cover_image_url && s.gallery_urls.length === 0,
+  );
+}
+
+export async function saveChartText(id: string, text: string | null) {
+  const { data, error } = await untyped.from("suppliers").update({ chart_text: text }).eq("id", id).select("id");
+  if (error) throw error;
+  if (!data.length) throw new Error("Nada foi salvo");
 }

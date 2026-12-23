@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 import { brand, supplierMessage, whatsappLink } from "@/config/brand";
-import { nameChart } from "@/lib/supplier-text";
+import { chartLayout, chartLines } from "@/lib/name-chart";
 import { formatPhone, waDigits, type Phone } from "@/lib/supplier-model";
 
 export interface PdfSupplier {
@@ -12,6 +12,7 @@ export interface PdfSupplier {
   payments: string;
   address: string;
   phones: Phone[];
+  chartText?: string | null; // palavras no lugar da foto
   photo: string | null; // endereço da foto; vira imagem antes de montar
 }
 export interface PdfData {
@@ -169,13 +170,14 @@ export function buildPdf(data: PdfData, assets: PdfAssets): jsPDF {
     if (photo) doc.addImage(photo, "JPEG", 14, mid - 19, 32, 38, undefined, "FAST");
     else {
       doc.setFillColor(NAVY).rect(14, mid - 19, 32, 38, "F");
-      const rows = [[46, mid - 1.5, 0], [25, mid + 8.2, 1.6], [14, mid + 14.6, 1.6]] as const;
-      nameChart(s.name).forEach((t, i) => {
-        const [size, y, gap] = rows[i]!;
-        const w = [...t].reduce((a, c) => a + width(c, "R", size), 0) + gap * (t.length - 1);
-        let x = 30 - w / 2;
-        for (const c of t) {
-          put(c, x, y, "R", size, i === 0 ? "#FFFFFF" : i === 1 ? "#C9D8EC" : LIGHT);
+      const k = 0.32; // caixa de 100 x 100 em 32 mm
+      chartLayout(chartLines(s.name, s.chartText)).forEach((r, i) => {
+        const size = (r.size * k) / 0.3528;
+        const gap = r.gap * k;
+        const chars = [...r.text];
+        let x = 30 - (chars.reduce((a, c) => a + width(c, "R", size), 0) + gap * (chars.length - 1)) / 2;
+        for (const c of chars) {
+          if (c !== " ") put(c, x, mid - 16 + r.y * k, "R", size, i === 0 ? "#FFFFFF" : i === 1 ? "#C9D8EC" : LIGHT);
           x += width(c, "R", size) + gap;
         }
       });

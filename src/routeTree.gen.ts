@@ -17,6 +17,7 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SalvosRouteImport } from './routes/salvos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
+import { Route as AdminSemFotoRouteImport } from './routes/admin.sem-foto'
 import { Route as AdminValidarRouteImport } from './routes/admin.validar'
 import { Route as ApiAsaasWebhookRouteImport } from './routes/api/asaas-webhook'
 import { Route as CategoriaIdRouteImport } from './routes/categoria.$id'
@@ -64,6 +65,11 @@ const AdminImportarRoute = AdminImportarRouteImport.update({
   path: '/importar',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSemFotoRoute = AdminSemFotoRouteImport.update({
+  id: '/sem-foto',
+  path: '/sem-foto',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminValidarRoute = AdminValidarRouteImport.update({
   id: '/validar',
   path: '/validar',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof PrivacidadeRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
+  '/admin/sem-foto': typeof AdminSemFotoRoute
   '/admin/validar': typeof AdminValidarRoute
   '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
   '/categoria/$id': typeof CategoriaIdRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/privacidade': typeof PrivacidadeRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
+  '/admin/sem-foto': typeof AdminSemFotoRoute
   '/admin/validar': typeof AdminValidarRoute
   '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
   '/categoria/$id': typeof CategoriaIdRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/privacidade': typeof PrivacidadeRoute
   '/salvos': typeof SalvosRoute
   '/admin/importar': typeof AdminImportarRoute
+  '/admin/sem-foto': typeof AdminSemFotoRoute
   '/admin/validar': typeof AdminValidarRoute
   '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
   '/categoria/$id': typeof CategoriaIdRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/salvos'
     | '/admin/importar'
+    | '/admin/sem-foto'
     | '/admin/validar'
     | '/api/asaas-webhook'
     | '/categoria/$id'
@@ -168,6 +178,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/salvos'
     | '/admin/importar'
+    | '/admin/sem-foto'
     | '/admin/validar'
     | '/api/asaas-webhook'
     | '/categoria/$id'
@@ -184,6 +195,7 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/salvos'
     | '/admin/importar'
+    | '/admin/sem-foto'
     | '/admin/validar'
     | '/api/asaas-webhook'
     | '/categoria/$id'
@@ -264,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminImportarRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/sem-foto': {
+      id: '/admin/sem-foto'
+      path: '/sem-foto'
+      fullPath: '/admin/sem-foto'
+      preLoaderRoute: typeof AdminSemFotoRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/validar': {
       id: '/admin/validar'
       path: '/validar'
@@ -311,6 +330,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminImportarRoute: typeof AdminImportarRoute
+  AdminSemFotoRoute: typeof AdminSemFotoRoute
   AdminValidarRoute: typeof AdminValidarRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminFornecedorIdRoute: typeof AdminFornecedorIdRoute
@@ -318,6 +338,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminImportarRoute: AdminImportarRoute,
+  AdminSemFotoRoute: AdminSemFotoRoute,
   AdminValidarRoute: AdminValidarRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminFornecedorIdRoute: AdminFornecedorIdRoute,

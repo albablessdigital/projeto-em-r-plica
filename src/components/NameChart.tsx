@@ -1,18 +1,16 @@
-import { nameChart } from "@/lib/supplier-text";
+import { chartLayout, chartLines } from "@/lib/name-chart";
 
-// Fornecedor sem foto: o nome vira uma mini tabela de exame de vista. O tamanho acompanha a caixa.
-export function NameChart({ name, className = "" }: { name: string; className?: string }) {
-  const rows = [
-    { size: 62, y: 50, color: "#FFFFFF" },
-    { size: 32, y: 74, color: "#C9D8EC" },
-    { size: 18, y: 91, color: "var(--brand-highlight)" },
-  ];
+const colors = ["#FFFFFF", "#C9D8EC", "var(--brand-highlight)"];
+
+// Fornecedor sem foto. text = palavras escritas no admin (Sem foto); sem elas, usa o nome.
+export function NameChart({ name, text, className = "" }: { name: string; text?: string | null | undefined; className?: string }) {
   return (
     <div className={`bg-navy ${className}`} aria-hidden>
       <svg viewBox="0 0 100 100" className="size-full">
-        {nameChart(name).map((t, i) => (
-          <text key={i} x="50" y={rows[i]!.y} textAnchor="middle" fill={rows[i]!.color} fontSize={rows[i]!.size} letterSpacing={i ? 3 : 0} className="font-display">
-            {t}
+        {chartLayout(chartLines(name, text)).map((r, i) => (
+          // O espaço extra entre letras também entra depois da última: metade dele recentraliza.
+          <text key={i} x={50 + r.gap / 2} y={r.y} textAnchor="middle" fill={colors[i]} fontSize={r.size} letterSpacing={r.gap} className="font-display">
+            {r.text}
           </text>
         ))}
       </svg>

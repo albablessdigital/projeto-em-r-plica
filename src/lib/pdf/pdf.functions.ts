@@ -55,6 +55,7 @@ export const getPdfData = createServerFn({ method: "GET" })
         address: (address.get(s.id) ?? "").replace(/,?\s*\d{5}-?\d{3}\s*$/, ""),
         phones: phones.data.filter((p) => p.supplier_id === s.id).map((p) => ({ number: p.number, whatsapp: p.is_whatsapp })),
         photo: s.photos[0] ?? null,
+        chartText: s.chartText ?? null,
       })),
     };
   });

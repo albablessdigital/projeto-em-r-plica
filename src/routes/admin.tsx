@@ -61,6 +61,7 @@ function AdminLayout() {
         <div className="-mx-1 flex gap-1 overflow-x-auto px-1">
           <Link to="/admin" activeOptions={{ exact: true }} className="flex min-h-12 shrink-0 items-center rounded-lg px-3 font-bold whitespace-nowrap data-[status=active]:bg-secondary">Fornecedores</Link>
           <Link to="/admin/validar" className="flex min-h-12 shrink-0 items-center rounded-lg px-3 font-bold whitespace-nowrap data-[status=active]:bg-secondary">Validar</Link>
+          <Link to="/admin/sem-foto" className="flex min-h-12 shrink-0 items-center rounded-lg px-3 font-bold whitespace-nowrap data-[status=active]:bg-secondary">Sem foto</Link>
           <Link to="/admin/importar" className="flex min-h-12 shrink-0 items-center rounded-lg px-3 font-bold whitespace-nowrap data-[status=active]:bg-secondary">Importar</Link>
         </div>
         <div className="flex items-center justify-between gap-2 sm:ml-auto">

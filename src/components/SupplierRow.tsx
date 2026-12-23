@@ -40,7 +40,7 @@ export function SupplierRow({ supplier: s, phones }: { supplier: Supplier; phone
         {s.photos[0] ? (
           <img src={s.photos[0]} alt="" loading="lazy" width={64} height={64} className="size-16 shrink-0 rounded-lg bg-secondary object-cover" />
         ) : (
-          <NameChart name={s.name} className="size-16 shrink-0 rounded-lg" />
+          <NameChart name={s.name} text={s.chartText} className="size-16 shrink-0 rounded-lg" />
         )}
         <span className="min-w-0">
           <span className="block font-display text-xl leading-[1.05]">{s.name}</span>

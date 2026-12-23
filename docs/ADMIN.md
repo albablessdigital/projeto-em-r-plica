@@ -16,6 +16,9 @@ Para remover: `delete from public.user_roles where role = 'admin' and user_id = 
 
 Ninguém consegue se promover pelo app: a tabela `user_roles` só permite leitura do próprio papel e não aceita escrita pelo app.
 
+## Fornecedor sem foto
+Em Sem foto, escreva até 3 linhas para aparecer no lugar da imagem (app e PDF). Vazio usa a sugestão feita com o nome.
+
 ## Contatos
 Telefones ficam em `supplier_phones` e endereços em `supplier_places`. Só lê quem pagou (`user_access`) ou é admin; a categoria Importação é aberta.
 
