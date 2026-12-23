@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import { brand, supplierMessage, whatsappLink } from "@/config/brand";
+import { nameChart } from "@/lib/supplier-text";
 import { formatPhone, waDigits, type Phone } from "@/lib/supplier-model";
 
 export interface PdfSupplier {
@@ -167,8 +168,17 @@ export function buildPdf(data: PdfData, assets: PdfAssets): jsPDF {
     const mid = top + 25.2;
     if (photo) doc.addImage(photo, "JPEG", 14, mid - 19, 32, 38, undefined, "FAST");
     else {
-      doc.setFillColor(PALE).roundedRect(14, mid - 19, 32, 38, 1.5, 1.5, "F");
-      put(s.name.trim().charAt(0).toUpperCase(), 30, mid + 5.5, "R", 46, "#9FB0C6", "center");
+      doc.setFillColor(NAVY).rect(14, mid - 19, 32, 38, "F");
+      const rows = [[46, mid - 1.5, 0], [25, mid + 8.2, 1.6], [14, mid + 14.6, 1.6]] as const;
+      nameChart(s.name).forEach((t, i) => {
+        const [size, y, gap] = rows[i]!;
+        const w = [...t].reduce((a, c) => a + width(c, "R", size), 0) + gap * (t.length - 1);
+        let x = 30 - w / 2;
+        for (const c of t) {
+          put(c, x, y, "R", size, i === 0 ? "#FFFFFF" : i === 1 ? "#C9D8EC" : LIGHT);
+          x += width(c, "R", size) + gap;
+        }
+      });
     }
 
     const tx = 50.5;

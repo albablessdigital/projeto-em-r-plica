@@ -11,7 +11,7 @@ import { countsQuery, supplierQuery } from "@/lib/supplier-queries";
 import { sellsText, shipsText } from "@/lib/supplier-text";
 import { justPaid } from "@/lib/unlock-target";
 import { ErrorState, Loading } from "@/components/States";
-import { CategoryArt } from "@/components/CategoryArt";
+import { NameChart } from "@/components/NameChart";
 import { InstallCard } from "@/components/InstallCard";
 import { Offer } from "@/components/Offer";
 import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
@@ -104,7 +104,7 @@ function SupplierProfile({ s }: { s: Supplier }) {
       </button>
 
       {!cover ? (
-        <CategoryArt category={s.category} className="aspect-[16/7] rounded-lg p-3" />
+        <NameChart name={s.name} className="aspect-[16/8] rounded-lg p-3" />
       ) : (
         <div>
           <button type="button" onClick={() => setZoom(cover)} className="block w-full" aria-label="Ampliar foto">

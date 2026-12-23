@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brand } from "@/config/brand";
 import { chargeRef, paymentOutcome, pixExpiry, PRICES, productFor, readChargeRef } from "@/lib/payment-rules";
-import { paymentNames, productTags, sellsText, shipsText } from "@/lib/supplier-text";
+import { nameChart, paymentNames, productTags, sellsText, shipsText } from "@/lib/supplier-text";
 import { waDigits, webUrl, type Supplier } from "@/lib/supplier-model";
 
 type Row = Record<string, unknown>;
@@ -147,5 +147,10 @@ describe("Links e textos do fornecedor", () => {
     expect(sellsText({ category: "gravacao", subcategories: ["Gravação e Personalização"] }, 5)).toBe("Gravação");
     expect(sellsText({ category: "lentes", subcategories: ["Lentes"] }, 5)).toBe("Lentes");
     expect(paymentNames({ paymentMethods: ["À vista (5% OFF)", "Pix", "Cartão de crédito"] })).toEqual(["à vista", "Pix", "cartão"]);
+  });
+  it("sem foto, o nome vira tabela de letras", () => {
+    expect(nameChart("Fornecedor Lida")).toEqual(["F", "OR", "NEC"]);
+    expect(nameChart("J&D Óculos")).toEqual(["J", "DÓ", "CUL"]);
+    expect(nameChart("Li")).toEqual(["L", "I"]);
   });
 });
