@@ -1,4 +1,4 @@
-import { brand } from "@/config/brand";
+import { brand, siteUrl } from "@/config/brand";
 import { CARD_PRICES, cents, chargeRef, PRICES, type Product } from "./payment-rules";
 
 // Conversa com o Stripe. Só roda no servidor. A chave nunca vai para o navegador.
@@ -19,7 +19,7 @@ async function call<T>(path: string, body?: Params): Promise<T> {
     method: body ? "POST" : "GET",
     headers: {
       authorization: `Bearer ${key()}`,
-      "Stripe-Version": "2025-08-27.basil",
+      "Stripe-Version": "2026-12-16.endive",
       ...(body ? { "content-type": "application/x-www-form-urlencoded" } : {}),
     },
     body: body ? new URLSearchParams(Object.entries(body).map(([k, v]) => [k, String(v)])).toString() : null,
@@ -51,8 +51,9 @@ export async function createPix(userId: string, product: Product, buyer: { name:
     amount: cents(PRICES[product]),
     currency: "brl",
     confirm: "true",
+    return_url: `${siteUrl}/entrar`,
     description: title(product),
-    "payment_method_types[0]": "pix",
+    "allowed_payment_method_types[0]": "pix",
     "payment_method_data[type]": "pix",
     "payment_method_data[billing_details][name]": buyer.name,
     "payment_method_data[billing_details][email]": buyer.email,
@@ -75,7 +76,7 @@ export async function createCardPage(userId: string, product: Product, email: st
     mode: "payment",
     locale: "pt-BR",
     customer_email: email,
-    "payment_method_types[0]": "card",
+    "allowed_payment_method_types[0]": "card",
     "line_items[0][quantity]": 1,
     "line_items[0][price_data][currency]": "brl",
     "line_items[0][price_data][unit_amount]": cents(CARD_PRICES[product]),
