@@ -1,4 +1,4 @@
-import { categoryLabel } from "@/data/categories";
+import { categories, categoryLabel } from "@/data/categories";
 import type { Supplier } from "@/lib/supplier-model";
 
 // Diz só o que se sabe: sem informação, a linha não aparece.
@@ -23,7 +23,16 @@ export function productTags(s: Pick<Supplier, "category" | "subcategories">): st
   return rest.length ? rest : own ? [own] : [];
 }
 
-/** "Pix (10% OFF)" vira "Pix". */
+/** Lista do que vende começando pela categoria principal (fora da página da categoria). */
+export function sellsText(s: Pick<Supplier, "category" | "subcategories">, max: number): string {
+  const own = s.category === "importacao" ? undefined : categories.find((c) => c.id === s.category)?.short;
+  return [...new Set([own, ...productTags(s)])].filter((t) => t && t !== "Gravação da sua marca" && t !== "Máquinas e laboratório").slice(0, max).join(", ");
+}
+
+/** "À vista (5% OFF)", "Cartão de crédito" vira "à vista", "cartão". Só Pix fica com maiúscula. */
 export function paymentNames(s: Pick<Supplier, "paymentMethods">) {
-  return s.paymentMethods.map((p) => p.replace(/\s*\(.*$/, "").replace("Cartão de crédito", "cartão"));
+  return s.paymentMethods.map((p) => {
+    const name = p.replace(/\s*\(.*$/, "").replace("Cartão de crédito", "cartão");
+    return name === "Pix" ? name : name.toLowerCase();
+  });
 }

@@ -14,7 +14,7 @@ export const getPdfData = createServerFn({ method: "GET" })
     const { pdfEdition } = await import("@/data/pdf-edition.server");
     const { dbClient, SUPPLIER_SELECT, toSuppliers } = await import("@/lib/public-suppliers.server");
     const { categories } = await import("@/data/categories");
-    const { paymentNames, productTags } = await import("@/lib/supplier-text");
+    const { paymentNames, sellsText } = await import("@/lib/supplier-text");
     const { placeText } = await import("@/lib/supplier-model");
     const db = dbClient();
     const ids = pdfEdition.supplierIds;
@@ -49,9 +49,9 @@ export const getPdfData = createServerFn({ method: "GET" })
         name: s.name,
         category: categories.find((c) => c.id === s.category)?.short ?? "",
         place: placeText(s),
-        sells: productTags(s).slice(0, 5).join(", "),
+        sells: sellsText(s, 5),
         description: s.description,
-        payments: paymentNames(s).join(", "),
+        payments: paymentNames(s).join(", ").replace(/^./, (c) => c.toUpperCase()),
         address: (address.get(s.id) ?? "").replace(/,?\s*\d{5}-?\d{3}\s*$/, ""),
         phones: phones.data.filter((p) => p.supplier_id === s.id).map((p) => ({ number: p.number, whatsapp: p.is_whatsapp })),
         photo: s.photos[0] ?? null,

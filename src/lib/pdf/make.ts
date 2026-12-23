@@ -11,6 +11,19 @@ async function base64(url: string) {
   return btoa(s);
 }
 
+/** Cor dos quatro cantos, se forem praticamente iguais. */
+function cornerColor(img: HTMLImageElement): string | null {
+  const n = 40;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = n;
+  const c = canvas.getContext("2d", { willReadFrequently: true })!;
+  c.drawImage(img, 0, 0, n, n);
+  const px = [[1, 1], [n - 2, 1], [1, n - 2], [n - 2, n - 2], [n / 2, 1], [n / 2, n - 2]].map(([x, y]) => [...c.getImageData(x!, y!, 1, 1).data]);
+  const first = px[0]!;
+  const same = px.every((p) => [0, 1, 2].every((i) => Math.abs(p[i]! - first[i]!) < 14));
+  return same ? `rgb(${first[0]},${first[1]},${first[2]})` : null;
+}
+
 // Recorta a foto no formato do PDF (32 x 38), pequena, para o arquivo não pesar.
 async function photo(url: string | null): Promise<string | null> {
   if (!url) return null;
@@ -24,9 +37,13 @@ async function photo(url: string | null): Promise<string | null> {
     canvas.width = w;
     canvas.height = h;
     const c = canvas.getContext("2d")!;
-    c.fillStyle = "#FFFFFF";
+    // Logo (cantos da mesma cor) entra inteiro, com margem; foto de loja preenche o espaço.
+    const flat = cornerColor(img);
+    c.fillStyle = flat ?? "#FFFFFF";
     c.fillRect(0, 0, w, h);
-    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const kw = w / img.naturalWidth;
+    const kh = h / img.naturalHeight;
+    const k = flat ? Math.min(kw, kh) * 0.94 : Math.max(kw, kh);
     c.drawImage(img, (w - img.naturalWidth * k) / 2, (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
     return canvas.toDataURL("image/jpeg", 0.8);
   } catch {

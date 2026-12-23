@@ -6,7 +6,7 @@ import { GoogleButton } from "@/components/GoogleButton";
 import { HiddenName } from "@/components/SupplierRow";
 import { brand } from "@/config/brand";
 import { countsQuery } from "@/lib/supplier-queries";
-import { productTags } from "@/lib/supplier-text";
+import { sellsText } from "@/lib/supplier-text";
 import { chosenPlan, unlockTarget } from "@/lib/unlock-target";
 import type { Supplier } from "@/lib/supplier-model";
 import { useAccess } from "@/hooks/use-access";
@@ -35,7 +35,7 @@ export function Offer({ supplier }: { supplier?: Supplier }) {
         <div className="space-y-2 rounded-lg bg-secondary p-4">
           <p className="text-[15px] text-muted-foreground">Você quer falar com</p>
           <HiddenName id={supplier.id} />
-          <p className="font-semibold">{productTags(supplier).slice(0, 3).join(", ")}</p>
+          <p className="font-semibold">{sellsText(supplier, 3)}</p>
         </div>
       )}
       <h1 className="text-[2rem] leading-[1.02]">{supplier ? "Libere este e todos os outros" : "Fale direto com quem vende para ótica"}</h1>

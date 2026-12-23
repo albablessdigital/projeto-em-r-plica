@@ -8,7 +8,7 @@ import {
 import { categoryLabel } from "@/data/categories";
 import { formatPhone, placeText, waDigits, type Phone, type Supplier } from "@/lib/supplier-model";
 import { countsQuery, supplierQuery } from "@/lib/supplier-queries";
-import { productTags, shipsText } from "@/lib/supplier-text";
+import { sellsText, shipsText } from "@/lib/supplier-text";
 import { justPaid } from "@/lib/unlock-target";
 import { ErrorState, Loading } from "@/components/States";
 import { CategoryArt } from "@/components/CategoryArt";
@@ -135,7 +135,7 @@ function SupplierProfile({ s }: { s: Supplier }) {
 
       <div>
         <h1 className="text-[2.1rem] leading-[1.02]">{s.name}</h1>
-        <p className="mt-1 text-muted-foreground">{[placeText(s), productTags(s).slice(0, 4).join(", ")].filter(Boolean).join(". ")}</p>
+        <p className="mt-1 text-muted-foreground">{[placeText(s), sellsText(s, 4)].filter(Boolean).join(". ")}</p>
       </div>
 
       <div className="space-y-2.5">

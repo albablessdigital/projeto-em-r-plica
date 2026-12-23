@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brand } from "@/config/brand";
 import { chargeRef, paymentOutcome, pixExpiry, PRICES, productFor, readChargeRef } from "@/lib/payment-rules";
-import { productTags, shipsText } from "@/lib/supplier-text";
+import { paymentNames, productTags, sellsText, shipsText } from "@/lib/supplier-text";
 import { waDigits, webUrl, type Supplier } from "@/lib/supplier-model";
 
 type Row = Record<string, unknown>;
@@ -141,5 +141,11 @@ describe("Links e textos do fornecedor", () => {
   it("mostra o que vende sem repetir a categoria nem nome de feira", () => {
     expect(productTags({ category: "armacoes", subcategories: ["Armações", "Armações Solares", "Metal"] })).toEqual(["Solares", "Metal"]);
     expect(productTags({ category: "lentes", subcategories: ["Lentes", "LAMO 2026"] })).toEqual(["Lentes"]);
+  });
+  it("fora da página da categoria, começa pela categoria principal", () => {
+    expect(sellsText({ category: "armacoes", subcategories: ["Armações", "Armações Solares"] }, 5)).toBe("Armações, Solares");
+    expect(sellsText({ category: "gravacao", subcategories: ["Gravação e Personalização"] }, 5)).toBe("Gravação");
+    expect(sellsText({ category: "lentes", subcategories: ["Lentes"] }, 5)).toBe("Lentes");
+    expect(paymentNames({ paymentMethods: ["À vista (5% OFF)", "Pix", "Cartão de crédito"] })).toEqual(["à vista", "Pix", "cartão"]);
   });
 });
