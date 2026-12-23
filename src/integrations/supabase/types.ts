@@ -14,6 +14,74 @@ export type Database = {
   }
   public: {
     Tables: {
+      asaas_events: {
+        Row: {
+          event: string
+          id: string
+          payment_id: string | null
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          event: string
+          id: string
+          payment_id?: string | null
+          received_at?: string
+        }
+        Update: {
+          event?: string
+          id?: string
+          payment_id?: string | null
+          received_at?: string
+        }
+        Relationships: []
+      }
+      pix_charges: {
+        Row: {
+          asaas_customer_id: string | null
+          asaas_payment_id: string
+          buyer_name: string | null
+          created_at: string
+          id: string
+          pix_expires_at: string | null
+          pix_image: string | null
+          pix_payload: string | null
+          product: string
+          status: string
+          user_id: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          asaas_customer_id?: string | null
+          asaas_payment_id: string
+          buyer_name?: string | null
+          created_at?: string
+          id?: string
+          pix_expires_at?: string | null
+          pix_image?: string | null
+          pix_payload?: string | null
+          product?: string
+          status?: string
+          user_id: string
+          value: number
+        }
+        Update: {
+          asaas_customer_id?: string | null
+          asaas_payment_id?: string
+          buyer_name?: string | null
+          created_at?: string
+          id?: string
+          pix_expires_at?: string | null
+          pix_image?: string | null
+          pix_payload?: string | null
+          product?: string
+          status?: string
+          user_id?: string
+          value?: number
+        }
+        Relationships: []
+      }
       supplier_notes: {
         Row: {
           contact_date: string | null
@@ -83,10 +151,38 @@ export type Database = {
           },
         ]
       }
+      supplier_places: {
+        Row: {
+          address: string
+          maps_url: string | null
+          supplier_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          maps_url?: string | null
+          supplier_id: string
+        }
+        Update: {
+          address?: string
+          maps_url?: string | null
+          supplier_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_places_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: true
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppliers: {
         Row: {
           address: string
           category: string
+          chart_text: string | null
           city: string
           cover_image_url: string | null
           created_at: string
@@ -111,6 +207,7 @@ export type Database = {
         Insert: {
           address?: string
           category: string
+          chart_text?: string | null
           city?: string
           cover_image_url?: string | null
           created_at?: string
@@ -134,6 +231,7 @@ export type Database = {
         Update: {
           address?: string
           category?: string
+          chart_text?: string | null
           city?: string
           cover_image_url?: string | null
           created_at?: string
@@ -153,6 +251,28 @@ export type Database = {
           state?: string
           subcategories?: string[]
           updated_at?: string
+        }
+        Relationships: []
+      }
+      user_access: {
+        Row: {
+          amount: number | null
+          asaas_payment_id: string | null
+          paid_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          asaas_payment_id?: string | null
+          paid_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number | null
+          asaas_payment_id?: string | null
+          paid_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -180,6 +300,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      free_photo_paths: { Args: Record<PropertyKey, never>; Returns: string[] }
+      has_access: { Args: { _uid: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
