@@ -1,7 +1,7 @@
 import { brand } from "@/config/brand";
 
 // Conversa com o Asaas. Só roda no servidor. A chave nunca vai para o navegador.
-export const ACCESS_PRICE = 47.9; // preço fixo, definido aqui e nunca vindo do navegador
+export const ACCESS_PRICE = brand.accessPriceValue; // nunca vem do navegador
 
 export function asaasEnabled() {
   return !!process.env["ASAAS_API_KEY"];
@@ -50,4 +50,4 @@ export const getPixQr = (paymentId: string) =>
   call<{ encodedImage: string; payload: string; expirationDate: string }>(`/payments/${paymentId}/pixQrCode`);
 
 export const getPayment = (paymentId: string) =>
-  call<{ id: string; status: string; value: number; externalReference: string | null }>(`/payments/${paymentId}`);
+  call<{ id: string; status: string; value: number; deleted?: boolean; externalReference: string | null }>(`/payments/${paymentId}`);

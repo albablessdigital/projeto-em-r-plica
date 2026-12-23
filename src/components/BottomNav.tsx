@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { Bookmark, CircleHelp, House, Store } from "lucide-react";
 
 const items = [
-  { to: "/", label: "Início", icon: House },
   { to: "/salvos", label: "Salvos", icon: Bookmark },
   { to: "/ajuda", label: "Ajuda", icon: CircleHelp },
 ] as const;
@@ -26,15 +25,16 @@ export function BottomNav() {
           </Link>
         </li>
         <li>
-          <a
-            href="/#fornecedores"
+          <Link
+            to="/"
+            hash="fornecedores"
             className="flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs font-semibold text-muted-foreground"
           >
             <Store className="size-6" aria-hidden />
             Fornecedores
-          </a>
+          </Link>
         </li>
-        {items.slice(1).map(({ to, label, icon: Icon }) => (
+        {items.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <Link
               to={to}

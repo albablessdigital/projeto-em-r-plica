@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck, CreditCard, Lock, MessageCircle, Package, Star, Truck } from "lucide-react";
 import { CategoryArt } from "@/components/CategoryArt";
 import { categoryLabel } from "@/data/categories";
-import { placeText, type Phone, type Supplier } from "@/lib/supplier-model";
+import { placeText, waDigits, type Phone, type Supplier } from "@/lib/supplier-model";
 import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
 import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
@@ -104,7 +104,7 @@ export function SupplierCard({ supplier, phones }: { supplier: Supplier; phones?
           </Link>
         ) : wa ? (
           <a
-            href={whatsappLink(wa, supplier.category === "importacao" ? supplierMessageEn : supplierMessage)}
+            href={whatsappLink(waDigits(wa), supplier.category === "importacao" ? supplierMessageEn : supplierMessage)}
             target="_blank"
             rel="noreferrer"
             aria-label={`Chamar ${supplier.name} no WhatsApp`}

@@ -16,6 +16,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { brand, pageTitle } from "../config/brand";
 import { BottomNav } from "../components/BottomNav";
 import { Header } from "../components/Logo";
+import { AccessSync } from "../hooks/use-access";
+import "../lib/install-prompt";
 
 const brandCss = `:root{--brand-primary:${brand.colors.primary};--brand-text:${brand.colors.text};--brand-background:${brand.colors.background};--brand-whatsapp:${brand.colors.whatsapp};--brand-highlight:${brand.colors.highlight};}`;
 
@@ -52,10 +54,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          A página não abriu
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Algo deu errado do nosso lado. Tente de novo ou volte ao início.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -65,7 +67,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Try again
+            Tentar de novo
           </button>
           <a
             href="/"
@@ -81,7 +83,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
@@ -138,6 +139,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <AccessSync />
       <Header />
       <main className={isAdmin ? "mx-auto max-w-5xl px-4 pt-5 pb-16" : "mx-auto max-w-6xl px-4 pt-5 pb-28 md:pb-16"}>
         <Outlet />

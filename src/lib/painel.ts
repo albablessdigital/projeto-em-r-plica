@@ -104,7 +104,13 @@ export async function responderPainel(request: Request, deps: PainelDeps): Promi
   const r = intervalo(url.searchParams.get("de"), url.searchParams.get("ate"), deps.agora);
   if ("erro" in r) return json({ erro: r.erro }, 400);
 
-  const dados = await deps.carregar(r.meses);
+  let dados: Awaited<ReturnType<PainelDeps["carregar"]>>;
+  try {
+    dados = await deps.carregar(r.meses);
+  } catch (e) {
+    console.error("[painel]", e instanceof Error ? e.message : e);
+    return json({ erro: "falha ao ler os dados" }, 500);
+  }
   return json(
     {
       versao: 1,

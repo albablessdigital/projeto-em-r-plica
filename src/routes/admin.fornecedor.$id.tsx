@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { categories } from "@/data/categories";
 import { getAdminSupplier, photoUrls, saveSupplier, uploadPhoto, type AdminSupplier } from "@/lib/admin-data";
-import { paymentLabels, type PaymentKey, type PaymentMethods } from "@/lib/supplier-model";
+import { paymentLabels, webUrl, type PaymentKey, type PaymentMethods } from "@/lib/supplier-model";
 import { ErrorState, Loading } from "@/components/States";
 
 export const Route = createFileRoute("/admin/fornecedor/$id")({
@@ -14,7 +14,9 @@ export const Route = createFileRoute("/admin/fornecedor/$id")({
 function EditPage() {
   const { id } = Route.useParams();
   const isNew = id === "novo";
-  const q = useQuery({ queryKey: ["admin", "supplier", id], queryFn: () => getAdminSupplier(id), enabled: !isNew });
+  const q = useQuery({ queryKey: ["admin", "supplier", id], queryFn: () => getAdminSupplier(id), enabled: !isNew,
+    // Sempre abre com o que está no banco e não recarrega por cima do que está sendo digitado.
+    gcTime: 0, staleTime: Infinity });
   if (!isNew && q.isLoading) return <Loading />;
   if (q.isError) return <ErrorState onRetry={() => void q.refetch()} />;
   if (!isNew && !q.data) return <p className="text-lg">Fornecedor não encontrado.</p>;
@@ -29,7 +31,7 @@ function SupplierForm({ initial }: { initial: AdminSupplier | null }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [f, setF] = useState({
-    id: initial?.id ?? "",
+    id: initial?.id ?? crypto.randomUUID(),
     name: initial?.name ?? "",
     category: initial?.category ?? "armacoes",
     subcategories: (initial?.subcategories ?? []).join("\n"),
@@ -54,7 +56,7 @@ function SupplierForm({ initial }: { initial: AdminSupplier | null }) {
   const [payments, setPayments] = useState<PaymentMethods>((initial?.payment_methods as PaymentMethods | undefined) ?? {});
   const [photos, setPhotos] = useState<string[]>([initial?.cover_image_url, ...(initial?.gallery_urls ?? [])].filter((p): p is string => !!p));
   const [previews, setPreviews] = useState<string[]>([]);
-  useEffect(() => { void photoUrls(photos).then(setPreviews); }, [photos]);
+  useEffect(() => { photoUrls(photos).then(setPreviews, () => setPreviews([])); }, [photos]);
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
 
@@ -82,7 +84,7 @@ function SupplierForm({ initial }: { initial: AdminSupplier | null }) {
           supplier: {
             id, name: f.name.trim(), category: f.category, subcategories: lines(f.subcategories),
             city: f.city.trim(), state: f.state.trim().toUpperCase(), address: f.address.trim(), description: f.description.trim(),
-            instagram_url: f.instagram_url.trim() || null, maps_url: f.maps_url.trim() || null,
+            instagram_url: webUrl(f.instagram_url), maps_url: webUrl(f.maps_url),
             minimum_order: f.minimum_order.trim() || null, delivery_time: f.delivery_time.trim() || null,
             ships_nationwide: f.ships === "sim" ? true : f.ships === "nao" ? false : null,
             display_order: Number.parseInt(f.display_order, 10) || 0, featured: f.featured, published: f.published,
@@ -120,8 +122,8 @@ function SupplierForm({ initial }: { initial: AdminSupplier | null }) {
         </div>
         <Field label="Endereço"><input className={field} value={f.address} onChange={(e) => set("address", e.target.value)} /></Field>
         <Field label="Descrição"><textarea rows={4} className={field} value={f.description} onChange={(e) => set("description", e.target.value)} /></Field>
-        <Field label="Instagram (link)"><input type="url" className={field} value={f.instagram_url} onChange={(e) => set("instagram_url", e.target.value)} /></Field>
-        <Field label="Mapa (link)"><input type="url" className={field} value={f.maps_url} onChange={(e) => set("maps_url", e.target.value)} /></Field>
+        <Field label="Instagram ou site (link)"><input className={field} value={f.instagram_url} onChange={(e) => set("instagram_url", e.target.value)} /></Field>
+        <Field label="Mapa (link)"><input className={field} value={f.maps_url} onChange={(e) => set("maps_url", e.target.value)} /></Field>
       </Section>
 
       <Section title="Compra e envio">
@@ -186,7 +188,6 @@ function SupplierForm({ initial }: { initial: AdminSupplier | null }) {
 
       <Section title="Observações internas (só admin vê)">
         <Field label="Pendências de conferência (uma por linha)"><textarea rows={3} className={field} value={f.pending} onChange={(e) => set("pending", e.target.value)} /></Field>
-        <Field label="Situação do contato"><input className={field} value={f.contact_status} onChange={(e) => set("contact_status", e.target.value)} /></Field>
         <Field label="Data do contato"><input type="date" className={field} value={f.contact_date} onChange={(e) => set("contact_date", e.target.value)} /></Field>
         <Field label="Anotações"><textarea rows={3} className={field} value={f.notes} onChange={(e) => set("notes", e.target.value)} /></Field>
       </Section>

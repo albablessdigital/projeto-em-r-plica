@@ -10,7 +10,7 @@
 -- Categoria gratuita (isca): 'importacao'. Para mudar, trocar aqui e em
 -- src/config/masking.ts (FREE_CATEGORY_IDS), sempre os dois juntos.
 --
--- Inclui o pré-requisito do pagamento (docs/sql/pagamento-2-acesso.sql),
+-- Inclui o pré-requisito do pagamento (user_access, pix_charges, asaas_events),
 -- que ainda não estava aplicado em 14/12/2026: sem user_access/has_access,
 -- qualquer pessoa logada lia telefones e endereços.
 

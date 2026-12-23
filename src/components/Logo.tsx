@@ -19,9 +19,9 @@ export function Header() {
           <Link to="/" activeOptions={{ exact: true }} className="flex min-h-12 items-center rounded-full px-4 text-[15px] font-semibold text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-primary">
             Início
           </Link>
-          <a href="/#fornecedores" className="flex min-h-12 items-center rounded-full px-4 text-[15px] font-semibold text-muted-foreground">
+          <Link to="/" hash="fornecedores" className="flex min-h-12 items-center rounded-full px-4 text-[15px] font-semibold text-muted-foreground">
             Fornecedores
-          </a>
+          </Link>
           <Link to="/salvos" className="flex min-h-12 items-center rounded-full px-4 text-[15px] font-semibold text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-primary">
             Salvos
           </Link>

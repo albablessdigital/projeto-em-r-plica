@@ -8,16 +8,16 @@ App instalável no celular (PWA) com um catálogo de fornecedores para óticas d
 - **Administradora** (Alba): cadastra, valida e publica fornecedores.
 
 ## O que o app faz
-- Vitrine pública com busca, categorias e filtro por estado.
+- Vitrine grátis com busca e categorias. Quem não pagou vê só categoria e condições (Importação é aberta).
 - Perfil do fornecedor no estilo do perfil do WhatsApp Business.
-- Login com Google para liberar telefones e WhatsApp.
+- Login com Google e Pix único de R$ 47,90 para liberar nome, foto, endereço e contatos.
 - Salvar fornecedores (no próprio aparelho).
 - Painel admin: cadastro, importação por planilha, publicação em lote, validação de contatos.
-- Cobrança por Pix (futuro, ainda não configurada).
+- Estorno tira o acesso automaticamente.
 
 ## O que NÃO faz
 - Não vende produtos nem intermedia pedidos.
-- Não mostra nenhum telefone (nem parcial) para quem não entrou.
+- Não mostra nenhum telefone (nem parcial) para quem não pagou (exceto Importação).
 - Não manda mensagem em massa (a validação de contatos abre o WhatsApp um a um).
 - Não tem chat nem avaliações.
 
@@ -25,4 +25,4 @@ App instalável no celular (PWA) com um catálogo de fornecedores para óticas d
 - Fornecedores publicados com contato validado.
 - Cadastros (logins) por semana.
 - Cliques em WhatsApp por fornecedor.
-- Assinantes pagantes, quando o Pix entrar.
+- Contas pagas.

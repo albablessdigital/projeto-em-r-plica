@@ -9,9 +9,9 @@ export const brand = {
   supportEmail: "contato@opticahub.com.br",
   // Número fictício (somente dígitos, com DDI 55) — trocar pelo WhatsApp real de suporte.
   supportWhatsapp: "5511900000000",
-  logoText: "ÓH",
-  // Acesso aos contatos: Pix único, sem mensalidade.
+  // Acesso aos contatos: Pix único, sem mensalidade. Mude os dois juntos (há teste que confere).
   accessPrice: "R$ 47,90",
+  accessPriceValue: 47.9,
   colors: {
     primary: "#0A6B5C",
     text: "#14181F",

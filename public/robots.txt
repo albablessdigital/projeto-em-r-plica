@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://projetoox.com.br/sitemap.xml
+Sitemap: https://opticahub.com.br/sitemap.xml

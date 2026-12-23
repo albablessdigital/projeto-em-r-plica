@@ -17,4 +17,6 @@ Para remover: `delete from public.user_roles where role = 'admin' and user_id = 
 Ninguém consegue se promover pelo app: a tabela `user_roles` só permite leitura do próprio papel e não aceita escrita pelo app.
 
 ## Contatos
-Telefones ficam em `supplier_phones`. Para liberar contato só a quem pagou, basta trocar as duas políticas de leitura dessa tabela.
+Telefones ficam em `supplier_phones` e endereços em `supplier_places`. Só lê quem pagou (`user_access`) ou é admin; a categoria Importação é aberta.
+
+Para liberar alguém sem pagamento: `insert into public.user_access (user_id, amount) select id, 0 from auth.users where email = '...';`

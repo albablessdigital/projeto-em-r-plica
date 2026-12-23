@@ -1,19 +1,18 @@
 import { useState } from "react";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   AlignLeft, ArrowLeft, Bookmark, BookmarkCheck, Clock, CreditCard, Flag, Globe, MapPin,
   Lock, MessageCircle, Package, Phone, Share2, Tag, Truck, X, type LucideIcon,
 } from "lucide-react";
 import { categoryLabel } from "@/data/categories";
-import { formatPhone } from "@/lib/supplier-model";
+import { formatPhone, waDigits } from "@/lib/supplier-model";
 import { supplierQuery } from "@/lib/supplier-queries";
 import { ErrorState, Loading } from "@/components/States";
 import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 import { ASK, shipsText } from "@/lib/supplier-text";
 import { useSaved } from "@/hooks/use-saved";
 import { useContacts, usePlace } from "@/hooks/use-contacts";
-import { Link } from "@tanstack/react-router";
 import { CategoryArt } from "@/components/CategoryArt";
 import { GoogleButton } from "@/components/GoogleButton";
 import { pageHead } from "@/lib/head";
@@ -34,12 +33,14 @@ function SupplierPage() {
   const { id } = Route.useParams();
   const { data: s } = useSuspenseQuery(supplierQuery(id));
   const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const [copied, setCopied] = useState(false);
   const { isSaved, toggle, ready } = useSaved();
   const saved = ready && isSaved(s.id);
   const [zoom, setZoom] = useState<string | null>(null);
   const [photo, setPhoto] = useState(0);
   const contacts = useContacts([s.id]);
-  const loggedIn = contacts.loggedIn || s.phones.length > 0;
+  const loggedIn = contacts.canSee || s.phones.length > 0;
   const needsPayment = contacts.needsPayment;
   const placeInfo = usePlace(s.id);
   const phones = contacts.map[s.id] ?? s.phones; // categoria gratuita traz o contato do servidor
@@ -52,7 +53,11 @@ function SupplierPage() {
     const url = window.location.href;
     try {
       if (navigator.share) await navigator.share({ title: s.name, url });
-      else await navigator.clipboard.writeText(url);
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }
     } catch {
       /* o cliente cancelou */
     }
@@ -70,7 +75,8 @@ function SupplierPage() {
       <div className="px-4 pt-3">
         <button
           type="button"
-          onClick={() => router.history.back()}
+          // Quem abriu por um link compartilhado não tem página anterior: vai para o início.
+          onClick={() => (canGoBack ? router.history.back() : void router.navigate({ to: "/" }))}
           className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary"
         >
           <ArrowLeft className="size-6" aria-hidden /> Voltar
@@ -114,7 +120,7 @@ function SupplierPage() {
       </div>
 
       <div className="flex gap-2 px-4 pb-5">
-        {!loggedIn ? (
+        {contacts.checking && !loggedIn ? null : !loggedIn ? (
           <Link
             to="/entrar"
             className="flex min-h-[76px] flex-[2] flex-col items-center justify-center gap-1 rounded-xl bg-primary px-1 text-sm font-bold text-primary-foreground"
@@ -123,7 +129,7 @@ function SupplierPage() {
           </Link>
         ) : wa ? (
           <a
-            href={whatsappLink(wa, message)}
+            href={whatsappLink(waDigits(wa), message)}
             target="_blank"
             rel="noreferrer"
             className="flex min-h-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-whatsapp px-1 text-sm font-bold text-whatsapp-foreground"
@@ -132,12 +138,12 @@ function SupplierPage() {
           </a>
         ) : null}
         {loggedIn && first ? (
-          <a href={`tel:+${first.number}`} className={action}>
+          <a href={`tel:+${waDigits(first.number)}`} className={action}>
             <Phone className="size-6" aria-hidden /> Ligar
           </a>
         ) : null}
         <button type="button" onClick={share} className={action}>
-          <Share2 className="size-6" aria-hidden /> Compartilhar
+          <Share2 className="size-6" aria-hidden /> {copied ? "Link copiado" : "Compartilhar"}
         </button>
         <button type="button" onClick={() => toggle(s.id)} aria-pressed={saved} className={action}>
           {saved ? <BookmarkCheck key="on" className="pop size-6" aria-hidden /> : <Bookmark key="off" className="size-6" aria-hidden />}
@@ -158,7 +164,11 @@ function SupplierPage() {
       </Block>
 
       <Block title="Contatos">
-        {!loggedIn ? (
+        {(contacts.checking && !loggedIn) || (contacts.loading && phones.length === 0) ? (
+          <div className="px-4"><Loading /></div>
+        ) : contacts.failed && phones.length === 0 ? (
+          <div className="px-4"><ErrorState onRetry={contacts.retry} /></div>
+        ) : !loggedIn ? (
           <div className="space-y-3 px-4 py-3">
             <p className="flex items-start gap-3 text-base leading-relaxed">
               <Lock className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
@@ -184,7 +194,7 @@ function SupplierPage() {
             return (
               <a
                 key={p.number}
-                href={p.whatsapp ? whatsappLink(p.number, message) : `tel:+${p.number}`}
+                href={p.whatsapp ? whatsappLink(waDigits(p.number), message) : `tel:+${waDigits(p.number)}`}
                 target={p.whatsapp ? "_blank" : undefined}
                 rel="noreferrer"
                 className="flex min-h-14 items-center gap-4 px-4 py-2"
@@ -204,10 +214,11 @@ function SupplierPage() {
       {(s.instagramUrl || (loggedIn && placeInfo?.mapsUrl)) && (
         <Block>
           {loggedIn && placeInfo?.mapsUrl && <LinkLine href={placeInfo.mapsUrl} icon={MapPin} text="Ver no mapa" />}
-          {s.instagramUrl && <LinkLine href={s.instagramUrl} icon={Globe} text="Ver Instagram" />}
+          {s.instagramUrl && <LinkLine href={s.instagramUrl} icon={Globe} text={/(^|\.)instagram\.com$/i.test(new URL(s.instagramUrl).hostname) ? "Ver Instagram" : "Ver site"} />}
         </Block>
       )}
 
+      {loggedIn && (
       <Block>
         <a
           href={whatsappLink(brand.supportWhatsapp, `Olá! O contato do fornecedor ${s.name} mudou ou está errado.`)}
@@ -218,6 +229,7 @@ function SupplierPage() {
           <Flag className="size-6 shrink-0" aria-hidden /> O número mudou ou está errado? Avise
         </a>
       </Block>
+      )}
 
       {zoom && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-3" role="dialog" aria-modal="true" onClick={() => setZoom(null)}>
@@ -277,13 +289,13 @@ function Block({ title, children }: { title?: string; children: React.ReactNode 
   );
 }
 
-function Line({ icon: Icon, label, value, multiline }: { icon: LucideIcon; label: string; value: string; multiline?: boolean }) {
+function Line({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
     <div className="flex items-start gap-3.5 px-4 py-3">
       <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0">
         <p className="text-sm font-semibold text-foreground">{label}</p>
-        <p className={`mt-0.5 text-[15px] leading-relaxed font-normal text-muted-foreground ${multiline ? "whitespace-pre-line" : ""}`}>{value}</p>
+        <p className="mt-0.5 text-[15px] leading-relaxed font-normal text-muted-foreground">{value}</p>
       </div>
     </div>
   );

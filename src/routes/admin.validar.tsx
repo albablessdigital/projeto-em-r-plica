@@ -52,7 +52,10 @@ function Validate() {
     onError: () => toast.error("Não foi possível salvar."),
   });
   const remove = useMutation({
-    mutationFn: (rows: Row[]) => Promise.all(rows.map((r) => removePhone(r.supplierId, r.number))),
+    // Um por vez: dois números do mesmo fornecedor gravam na mesma anotação.
+    mutationFn: async (rows: Row[]) => {
+      for (const r of rows) await removePhone(r.supplierId, r.number);
+    },
     onSuccess: (_d, rows) => { toast.success(`${rows.length} números removidos.`); void refresh(); void qc.invalidateQueries({ queryKey: ["suppliers"] }); },
     onError: () => toast.error("Não foi possível remover."),
   });

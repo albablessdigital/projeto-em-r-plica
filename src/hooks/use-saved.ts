@@ -32,7 +32,11 @@ export function useSaved() {
   const toggle = useCallback((id: string) => {
     const current = read();
     const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
-    localStorage.setItem(KEY, JSON.stringify(next));
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next.slice(-200)));
+    } catch {
+      return; // aparelho sem espaço ou em modo privado
+    }
     window.dispatchEvent(new Event(EVENT));
   }, []);
 

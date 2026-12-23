@@ -1,24 +1,37 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { responderPainel, type Pagamento } from "@/lib/painel";
 
-// Lê só valores e datas de pagamentos recebidos. Nenhum dado de cliente sai daqui.
+// Lê só valores e datas de pagamentos e estornos. Nenhum dado de cliente sai daqui.
 async function carregar(meses: string[]) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const db = supabaseAdmin as any;
+  const { paymentDb } = await import("@/lib/access.server");
+  const db = paymentDb();
   const [y, m] = meses[0]!.split("-").map(Number);
   const desde = new Date(Date.UTC(y!, m! - 1, 1) - 24 * 3600 * 1000).toISOString();
   const pagamentos: Pagamento[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from("user_access").select("paid_at,amount").gte("paid_at", desde).order("paid_at").range(from, from + 999);
-    // Tabela ainda não existe (pagamento não ligado): tudo zerado.
-    if (error) {
-      if (error.code === "42P01" || error.code === "PGRST205") return { pagamentos: [] };
-      throw new Error("falha ao ler");
+  const estornos: Pagamento[] = [];
+  const PAGE = 200;
+  for (let from = 0; ; from += PAGE) {
+    const { data: events, error } = await db
+      .from("asaas_events")
+      .select("id,event,payment_id,received_at")
+      .in("event", ["ACCESS_GRANTED", "ACCESS_REVOKED"])
+      .gte("received_at", desde)
+      .order("received_at")
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error("falha ao ler");
+    if (!events.length) break;
+    const ids = [...new Set(events.map((e) => e.payment_id as string))];
+    const charges = await db.from("pix_charges").select("asaas_payment_id,value").in("asaas_payment_id", ids);
+    if (charges.error) throw new Error("falha ao ler");
+    const value = new Map(charges.data.map((c) => [c.asaas_payment_id as string, Number(c.value)]));
+    for (const e of events) {
+      const item = { data: e.received_at as string, centavos: Math.round((value.get(e.payment_id as string) ?? 0) * 100) };
+      (e.event === "ACCESS_GRANTED" ? pagamentos : estornos).push(item);
     }
-    for (const r of data ?? []) pagamentos.push({ data: r.paid_at, centavos: Math.round(Number(r.amount ?? 0) * 100) });
-    if (!data || data.length < 1000) break;
+    if (events.length < PAGE) break;
   }
-  return { pagamentos };
+  return { pagamentos, estornos };
 }
 
 export const Route = createFileRoute("/api/public/painel/metricas")({

@@ -17,22 +17,28 @@ export const Route = createFileRoute("/categoria/$id")({
     return { label };
   },
   head: ({ loaderData }) => pageHead(loaderData?.label ?? "Categoria"),
-  component: CategoryPage,
+  component: CategoryRoute,
   pendingComponent: () => <Loading />,
   notFoundComponent: () => <p className="text-lg">Categoria não encontrada.</p>,
   errorComponent: () => <ErrorState />,
 });
 
-function CategoryPage() {
+// key: ao trocar de categoria, limpa a busca e o filtro de estado.
+function CategoryRoute() {
   const { id } = Route.useParams();
+  return <CategoryPage key={id} id={id} />;
+}
+
+function CategoryPage({ id }: { id: string }) {
   const { label } = Route.useLoaderData();
   const { data: list } = useSuspenseQuery(categoryQuery(id));
   const [text, setText] = useState("");
   const [uf, setUf] = useState("");
   const ufs = [...new Set(list.map((s) => s.state).filter(Boolean))].sort();
+  const masked = list.some((s) => s.masked);
   const t = normalizeText(text);
   const shown = list.filter((s) => (!uf || s.state === uf) && (!t || normalizeText(`${s.name} ${s.city} ${s.state} ${s.subcategories.join(" ")}`).includes(t)));
-  const contacts = useContacts(shown.map((s) => s.id));
+  const contacts = useContacts(list.map((s) => s.id));
   return (
     <div className="space-y-5">
       <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary">
@@ -66,7 +72,7 @@ function CategoryPage() {
             aria-label={`Procurar em ${label}`}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Nome, cidade ou produto"
+            placeholder={masked ? "Procurar por produto" : "Nome, cidade ou produto"}
             className="min-h-14 w-full rounded-xl border-2 border-border bg-card pr-3 pl-11 text-base outline-hidden focus:border-primary"
           />
         </div>
@@ -90,12 +96,12 @@ function CategoryPage() {
       {list.length === 0 ? (
         <p className="text-lg">Ainda não temos fornecedores aqui. Volte em breve.</p>
       ) : shown.length === 0 ? (
-        <p className="text-lg">Nenhum fornecedor encontrado. Tente outra palavra ou limpe o filtro de estado.</p>
+        <p className="text-lg">Nenhum fornecedor encontrado. Tente outra palavra{uf ? " ou limpe o filtro de estado" : ""}.</p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((s) => (
             <li key={s.id}>
-              <SupplierCard supplier={s} phones={contacts.loggedIn ? (contacts.map[s.id] ?? []) : undefined} />
+              <SupplierCard supplier={s} phones={contacts.canSee ? (contacts.map[s.id] ?? []) : undefined} />
             </li>
           ))}
         </ul>

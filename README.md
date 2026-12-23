@@ -25,4 +25,4 @@ npm run dev
 
 ## API do painel de participações
 `GET /api/public/painel/metricas?de=AAAA-MM&ate=AAAA-MM` (sem parâmetros: últimos 12 meses; máximo 36).
-Cabeçalho `Authorization: Bearer <PAINEL_API_KEY>`. Devolve só números mensais agregados (receita bruta, estornos, taxas, líquida, transações, em centavos BRL, fuso São Paulo). Sem a variável `PAINEL_API_KEY` a rota responde 503. A receita vem de `user_access` (pagamento Pix único); estornos e taxas ainda não são registrados e saem 0; assinaturas saem `null`.
+Cabeçalho `Authorization: Bearer <PAINEL_API_KEY>`. Devolve só números mensais agregados (receita bruta, estornos, taxas, líquida, transações, em centavos BRL, fuso São Paulo). Sem a variável `PAINEL_API_KEY` a rota responde 503. Receita e estornos vêm de `asaas_events` (`ACCESS_GRANTED` e `ACCESS_REVOKED`) com o valor de `pix_charges`; taxas ainda não são registradas e saem 0; assinaturas saem `null`.

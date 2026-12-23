@@ -8,7 +8,8 @@ import { useAccess } from "@/hooks/use-access";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/head";
 import { isValidCpfCnpj, onlyDigits } from "@/lib/cpf";
-import { startPixPayment } from "@/lib/payment.functions";
+import { checkPixPayment, startPixPayment, type Pix } from "@/lib/payment.functions";
+import { ErrorState, Loading } from "@/components/States";
 import { supportMessage, whatsappLink, brand } from "@/config/brand";
 
 export const Route = createFileRoute("/entrar")({
@@ -26,10 +27,39 @@ function maskDoc(v: string) {
 
 function Entrar() {
   const a = useAccess();
-  if (a.checking) return <p className="text-lg text-muted-foreground">Carregando...</p>;
+  if (a.checking) return <Loading />;
   if (!a.user) return <Welcome />;
-  if (a.enabled && !a.hasAccess) return <Pay name={String(a.user.user_metadata?.["full_name"] ?? "")} onPaid={() => void a.refetch()} />;
-  return <Ready email={a.user.email ?? ""} />;
+  if (a.failed) return <ErrorState onRetry={() => void a.refetch()} />;
+  if (a.hasAccess) return <Ready email={a.user.email ?? ""} />;
+  if (!a.enabled) return <Soon email={a.user.email ?? ""} />;
+  const meta = a.user.user_metadata;
+  return <Pay name={String(meta?.["full_name"] ?? meta?.["name"] ?? "")} pending={a.pix} onPaid={a.refetch} />;
+}
+
+function SignOut() {
+  return (
+    <button type="button" onClick={() => void supabase.auth.signOut()} className="min-h-12 w-full font-bold text-primary">
+      Sair
+    </button>
+  );
+}
+
+// Entrou, mas o Pix ainda não foi ligado (falta a chave do Asaas).
+function Soon({ email }: { email: string }) {
+  return (
+    <div className="space-y-5">
+      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Você entrou. O pagamento abre em breve.</h1>
+      <p className="text-lg text-muted-foreground">{email}</p>
+      <p className="text-base leading-relaxed">
+        Ainda não dá para pagar o acesso. Enquanto isso, veja as categorias e os fornecedores de importação, que são grátis.
+      </p>
+      <Link to="/" className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground">
+        Ver fornecedores
+      </Link>
+      <SignOut />
+      <Help />
+    </div>
+  );
 }
 
 function Help() {
@@ -46,9 +76,6 @@ function Help() {
 }
 
 function Welcome() {
-  useEffect(() => {
-    try { localStorage.setItem("hub-welcome", "1"); } catch { /* sem armazenamento */ }
-  }, []);
   const steps = [
     "Entre com sua conta Google",
     `Ative com Pix: ${PRICE}, pagamento único`,
@@ -79,19 +106,39 @@ function Welcome() {
   );
 }
 
-function Pay({ name: initialName, onPaid }: { name: string; onPaid: () => void }) {
+function Pay({ name: initialName, pending, onPaid }: { name: string; pending: Pix | null; onPaid: () => Promise<unknown> }) {
   const [name, setName] = useState(initialName);
   const [doc, setDoc] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [pix, setPix] = useState<{ payload: string; image: string } | null>(null);
+  const [created, setCreated] = useState<Pix | null>(null);
   const [copied, setCopied] = useState(false);
+  const pix = created ?? pending; // quem volta para esta tela continua no mesmo Pix
+  const waiting = !!pix;
 
+  // Confere se o Pix caiu: a cada 8 segundos e na hora em que a pessoa volta do app do banco.
   useEffect(() => {
-    if (!pix) return;
-    const t = setInterval(onPaid, 5000);
-    return () => clearInterval(t);
-  }, [pix, onPaid]);
+    if (!waiting) return;
+    let running = false;
+    const check = async () => {
+      if (running || document.visibilityState !== "visible") return;
+      running = true;
+      try {
+        if ((await checkPixPayment()).paid) await onPaid();
+      } catch {
+        /* sem internet: tenta de novo na próxima */
+      } finally {
+        running = false;
+      }
+    };
+    const t = setInterval(() => void check(), 8000);
+    const back = () => void check();
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, [waiting, onPaid]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,8 +148,8 @@ function Pay({ name: initialName, onPaid }: { name: string; onPaid: () => void }
     setBusy(true);
     try {
       const r = await startPixPayment({ data: { name: name.trim(), cpfCnpj: onlyDigits(doc) } });
-      if (r.paid) onPaid();
-      else setPix({ payload: r.payload, image: r.image });
+      if (r.paid) await onPaid();
+      else setCreated(r.pix);
     } catch {
       setError("Não deu certo. Tente de novo.");
     } finally {
@@ -112,7 +159,7 @@ function Pay({ name: initialName, onPaid }: { name: string; onPaid: () => void }
 
   const copy = async () => {
     if (!pix) return;
-    try { await navigator.clipboard.writeText(pix.payload); setCopied(true); } catch { setError("Não consegui copiar. Segure o código e copie."); }
+    try { await navigator.clipboard.writeText(pix.payload); setCopied(true); } catch { setError("Não consegui copiar. Segure o dedo no código abaixo e copie."); }
   };
 
   const field = "min-h-14 w-full rounded-xl border-2 border-border bg-card px-3 text-lg outline-hidden focus:border-primary";
@@ -146,12 +193,11 @@ function Pay({ name: initialName, onPaid }: { name: string; onPaid: () => void }
             <Copy className="size-6" aria-hidden /> {copied ? "Código copiado" : "Copiar código Pix"}
           </button>
           {error && <p role="alert" className="font-bold text-destructive">{error}</p>}
+          <p className="rounded-xl border-2 border-border bg-card p-3 text-sm break-all select-all">{pix.payload}</p>
           <p className="text-lg text-muted-foreground">Pague no app do seu banco. Esta tela libera sozinha em poucos segundos.</p>
         </div>
       )}
-      <button type="button" onClick={() => void supabase.auth.signOut()} className="min-h-12 w-full font-bold text-primary">
-        Sair
-      </button>
+      <SignOut />
       <Help />
     </div>
   );
@@ -167,9 +213,7 @@ function Ready({ email }: { email: string }) {
         Ver fornecedores
       </Link>
       <InstallCard />
-      <button type="button" onClick={() => void supabase.auth.signOut()} className="min-h-12 w-full font-bold text-primary">
-        Sair
-      </button>
+      <SignOut />
       <Help />
     </div>
   );

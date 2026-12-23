@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { MessageCircle } from "lucide-react";
 import { brand, sellMessage, supportMessage, whatsappLink } from "@/config/brand";
 import { pageHead } from "@/lib/head";
@@ -9,9 +9,10 @@ export const Route = createFileRoute("/ajuda")({
 });
 
 const faq = [
-  { q: "Como falo com um fornecedor?", a: "Entre com a sua conta Google, abra o fornecedor e toque em “WhatsApp”. A mensagem já vai pronta." },
+  { q: "Como falo com um fornecedor?", a: "Entre com a sua conta Google, ative com o Pix, abra o fornecedor e toque em “WhatsApp”. A mensagem já vai pronta." },
   { q: "Por que preciso entrar?", a: "O nome, a foto, o endereço e o contato dos fornecedores só aparecem para quem entrou e ativou a conta. Sem ativar, você vê as categorias e as condições de cada fornecedor." },
   { q: "Preciso pagar para usar?", a: `Ver as categorias e condições é grátis. O acesso completo, com nome, foto e contato dos fornecedores, custa ${brand.accessPrice}, em um único Pix, sem mensalidade. Você entra com o Google e paga na tela seguinte.` },
+  { q: "Paguei e não liberou. E agora?", a: "Abra a tela “Conta” e espere alguns segundos: ela confere o pagamento sozinha. Se não liberar, fale com a gente pelo botão acima." },
   { q: "Vendo para óticas. Como entro na lista?", a: "Chame a gente no WhatsApp pelo botão acima ou mande um e-mail. A gente cadastra sua empresa com foto, cidade e o que você vende." },
   { q: "Onde ficam meus salvos?", a: "Neste celular. Se trocar de aparelho, salve de novo." },
   { q: "O que é “Perguntar”?", a: "É uma informação que ainda não temos. Pergunte direto ao fornecedor." },
@@ -54,6 +55,9 @@ function HelpPage() {
           </details>
         ))}
       </section>
+      <Link to="/privacidade" className="flex min-h-12 items-center text-muted-foreground underline">
+        Privacidade e termos de uso
+      </Link>
     </div>
   );
 }

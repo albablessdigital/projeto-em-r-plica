@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { Phone } from "./supplier-model";
+import { webUrl, type Phone } from "./supplier-model";
 
 // Telefones só são lidos no navegador de quem entrou (as regras do banco bloqueiam visitantes).
 export async function fetchPhones(ids: string[]): Promise<Record<string, Phone[]>> {
@@ -29,5 +29,5 @@ export async function fetchPlace(id: string): Promise<Place> {
     .maybeSingle();
   if (error) throw error;
   const row = data as { address: string; maps_url: string | null } | null;
-  return { address: row?.address ?? "", mapsUrl: row?.maps_url ?? null };
+  return { address: row?.address ?? "", mapsUrl: webUrl(row?.maps_url) };
 }

@@ -31,6 +31,7 @@ export const listSuppliersPage = createServerFn({ method: "GET" })
       .order("featured", { ascending: false })
       .order("display_order")
       .order("name")
+      .order("id")
       .range(data.offset, data.offset + data.limit);
     if (error) throw new Error("Falha ao carregar fornecedores");
     const hasMore = rows.length > data.limit;
@@ -78,8 +79,8 @@ export const searchSuppliersByName = createServerFn({ method: "GET" })
     });
     return hits.slice(0, 20).map((r) =>
       visible(r)
-        ? { id: r.id, name: r.name, city: r.city, state: r.state }
-        : { id: r.id, name: maskedTitle(categoryLabel(r.category)), city: "", state: "" },
+        ? { id: r.id, name: r.name, city: r.city, state: r.state, tags: [] as string[] }
+        : { id: r.id, name: maskedTitle(categoryLabel(r.category)), city: "", state: "", tags: r.subcategories.slice(0, 3) },
     );
   });
 

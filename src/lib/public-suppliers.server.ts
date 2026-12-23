@@ -4,7 +4,7 @@ import type { Database, Tables } from "@/integrations/supabase/types";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { categoryLabel } from "@/data/categories";
 import { isFreeCategory, maskedTitle } from "@/config/masking";
-import { isStoredPath, paymentList, PHOTO_BUCKET, type Supplier } from "./supplier-model";
+import { isStoredPath, paymentList, PHOTO_BUCKET, webUrl, type Supplier } from "./supplier-model";
 
 // Leituras da vitrine rodam no servidor com a chave de serviço e o
 // mascaramento é aplicado aqui, antes de qualquer dado sair:
@@ -23,27 +23,17 @@ function userClient(token: string) {
   });
 }
 
-// Quem está vendo pagou? Visitante e logado sem pagar = mascarado.
-// Se o pagamento estiver desligado, entrar basta (mesma regra de /entrar).
+// Quem está vendo pagou (ou é admin)? Na dúvida ou em erro, mascarado.
 export async function viewerHasAccess(): Promise<boolean> {
   const auth = getRequest()?.headers.get("authorization") ?? "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
   if (!token) return false;
   const client = userClient(token);
-  const { data, error } = await client.auth.getUser(token);
-  if (error || !data.user) return false;
-  const { asaasEnabled } = await import("./asaas.server");
-  if (!asaasEnabled()) return true;
-  // Consulta direta (a função has_access só existe depois do SQL de acesso).
-  const { data: row, error: accessError } = await dbClient()
-    .from("user_access" as never)
-    .select("user_id")
-    .eq("user_id", data.user.id)
-    .maybeSingle();
-  if (accessError) return true; // tabela de acesso ainda não criada: entrar basta
-  if (row) return true;
-  const { data: admin } = await client.rpc("has_role" as never, { _user_id: data.user.id, _role: "admin" } as never);
-  return admin === true;
+  const { data, error } = await client.auth.getClaims(token);
+  const uid = data?.claims?.sub;
+  if (error || !uid) return false;
+  const { data: ok } = await client.rpc("has_access" as never, { _uid: uid } as never);
+  return ok === true;
 }
 
 export const SUPPLIER_SELECT =
@@ -96,7 +86,6 @@ export async function toSuppliers(rows: Row[], hasAccess: boolean): Promise<Supp
         subcategories: r.subcategories,
         city: "",
         state: "",
-        address: "",
         description: "",
         photos: [],
         paymentMethods: paymentList(r.payment_methods),
@@ -120,14 +109,14 @@ export async function toSuppliers(rows: Row[], hasAccess: boolean): Promise<Supp
       subcategories: r.subcategories,
       city: r.city,
       state: r.state,
-      address: "",
       description: r.description,
       photos: [...new Set(photos)],
       paymentMethods: paymentList(r.payment_methods),
       featured: r.featured,
       phones: freePhones.get(r.id) ?? [],
     };
-    if (r.instagram_url) s.instagramUrl = r.instagram_url;
+    const site = webUrl(r.instagram_url);
+    if (site) s.instagramUrl = site;
     if (r.minimum_order) s.minimumOrder = r.minimum_order;
     if (r.delivery_time) s.deliveryTime = r.delivery_time;
     if (r.ships_nationwide !== null) s.shipsNationwide = r.ships_nationwide;

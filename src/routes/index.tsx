@@ -32,7 +32,7 @@ function Index() {
   const searching = query.trim() !== "";
   const contacts = useContacts(items.map((s) => s.id));
   const total = counts.data ? Object.values(counts.data).reduce((a, b) => a + b, 0) : undefined;
-  const phones = (id: string) => (contacts.loggedIn ? (contacts.map[id] ?? []) : undefined);
+  const phones = (id: string) => (contacts.canSee ? (contacts.map[id] ?? []) : undefined);
 
   return (
     <div className="space-y-12">
@@ -73,7 +73,7 @@ function Index() {
                     className="flex min-h-14 flex-col justify-center rounded-xl bg-card px-4 py-2 text-foreground"
                   >
                     <span className="font-bold">{s.name}</span>
-                    <span className="text-muted-foreground">{placeText(s)}</span>
+                    <span className="text-muted-foreground">{placeText(s) || s.tags.join(", ")}</span>
                   </Link>
                 </li>
               ))}
@@ -246,6 +246,9 @@ function Index() {
         <LogoMark className="mx-auto size-12" />
         <p className="font-bold text-foreground">{brand.name}</p>
         <p>{brand.domain} · {brand.slogan}</p>
+        <Link to="/privacidade" className="inline-flex min-h-11 items-center underline">
+          Privacidade e termos de uso
+        </Link>
       </footer>
     </div>
   );

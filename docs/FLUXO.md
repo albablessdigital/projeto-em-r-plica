@@ -1,18 +1,17 @@
 # Fluxo do usuário
 
 ```
-Entrada (vitrine) ─► Categoria ou busca ─► Perfil do fornecedor
-        │                                        │
-        │                              visitante: "Ver contato"
-        ▼                                        ▼
-     Salvos                              /entrar (Google)
-                                                 │
-                                       erro? tentar de novo
+Vitrine mascarada ─► Categoria ou busca ─► Fornecedor ("Ver contato")
                                                  ▼
-                              volta ao perfil com WhatsApp e Ligar liberados
-                                                 │
-                              (futuro) assinatura por Pix ─► contatos liberados
+                                        /entrar (Google)
+                                                 ▼
+                              nome + CPF/CNPJ ─► Pix R$ 47,90 (QR e copia e cola)
+                                                 ▼
+             webhook do Asaas ou a própria tela confere ─► Conta liberada ─► instalar o app
+                                                 ▼
+                        vitrine completa: nome, foto, endereço, WhatsApp
 ```
+Estorno no Asaas ─► acesso retirado. Sem a chave do Asaas ─► a tela diz que o pagamento abre em breve.
 
 ## Telas
 `/` vitrine · `/categoria/:id` · `/fornecedor/:id` · `/entrar` · `/salvos` · `/ajuda` · `/privacidade`

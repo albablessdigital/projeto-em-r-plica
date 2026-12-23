@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables, TablesInsert } from "@/integrations/supabase/types";
-import { isStoredPath, PHOTO_BUCKET } from "./supplier-model";
+import { isStoredPath, PHOTO_BUCKET, waDigits } from "./supplier-model";
 import type { ImportedSupplier } from "./supplier-import";
 
 export type AdminSupplier = Tables<"suppliers"> & {
@@ -49,8 +49,11 @@ export async function publishMany(ids: string[]) {
 }
 
 export async function deleteSupplier(id: string) {
-  const { error } = await supabase.from("suppliers").delete().eq("id", id);
+  const { data, error } = await supabase.from("suppliers").delete().eq("id", id).select("cover_image_url,gallery_urls").maybeSingle();
   if (error) throw error;
+  // Apaga também as fotos guardadas. Se falhar, só sobra arquivo sem uso.
+  const paths = [data?.cover_image_url, ...(data?.gallery_urls ?? [])].filter((p): p is string => !!p && isStoredPath(p));
+  if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths);
 }
 
 export interface SupplierInput {
@@ -66,7 +69,11 @@ export async function saveSupplier(input: SupplierInput, originalId?: string) {
     if (error) throw error;
   }
   const { address, maps_url, ...base } = supplier;
-  const { error } = await supabase.from("suppliers").upsert({ ...base, address: "", maps_url: null }, { onConflict: "id" });
+  const row = { ...base, address: "", maps_url: null };
+  // Novo: insert (falha se o id já existir, em vez de apagar o fornecedor que está lá).
+  const { error } = originalId
+    ? await supabase.from("suppliers").update(row).eq("id", supplier.id)
+    : await supabase.from("suppliers").insert(row);
   if (error) throw error;
   await savePlace(supplier.id, address ?? "", maps_url ?? null);
   await replacePhones(supplier.id, phones);
@@ -75,12 +82,18 @@ export async function saveSupplier(input: SupplierInput, originalId?: string) {
 }
 
 async function replacePhones(id: string, phones: { number: string; is_whatsapp: boolean }[]) {
-  const { error: dErr } = await supabase.from("supplier_phones").delete().eq("supplier_id", id);
-  if (dErr) throw dErr;
-  if (phones.length) {
+  // Grava os novos antes de apagar os antigos: se a internet cair no meio, nenhum número se perde.
+  const { data: old, error: oErr } = await supabase.from("supplier_phones").select("id").eq("supplier_id", id);
+  if (oErr) throw oErr;
+  const unique = [...new Map(phones.map((p) => [waDigits(p.number), p])).entries()];
+  if (unique.length) {
     const { error } = await supabase
       .from("supplier_phones")
-      .insert(phones.map((p, i) => ({ supplier_id: id, number: p.number, is_whatsapp: p.is_whatsapp, position: i })));
+      .insert(unique.map(([number, p], i) => ({ supplier_id: id, number, is_whatsapp: p.is_whatsapp, position: i })));
+    if (error) throw error;
+  }
+  if (old.length) {
+    const { error } = await supabase.from("supplier_phones").delete().in("id", old.map((o) => o.id));
     if (error) throw error;
   }
 }

@@ -26,12 +26,10 @@ export interface Supplier {
   subcategories: string[];
   city: string;
   state: string;
-  address: string;
   description: string;
   photos: string[];
   paymentMethods: string[];
   instagramUrl?: string;
-  mapsUrl?: string;
   minimumOrder?: string;
   deliveryTime?: string;
   shipsNationwide?: boolean;
@@ -58,8 +56,16 @@ export function placeText(s: { city: string; state: string }) {
   return [s.city, s.state].filter(Boolean).join("/");
 }
 
-export function whatsappNumber(s: Supplier) {
-  return s.phones.find((p) => p.whatsapp)?.number;
+// Link seguro para abrir: completa "www.site.com" e recusa o que não for http(s).
+export function webUrl(value: string | null | undefined): string | null {
+  const v = (value ?? "").trim();
+  if (!v) return null;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`);
+    return u.protocol === "http:" || u.protocol === "https:" ? u.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export const PHOTO_BUCKET = "supplier-photos";
