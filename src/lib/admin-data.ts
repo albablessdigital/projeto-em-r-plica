@@ -26,7 +26,7 @@ async function savePlace(id: string, address: string, maps_url: string | null) {
 }
 
 export async function listAdminSuppliers(): Promise<AdminSupplier[]> {
-  const { data, error } = await supabase.from("suppliers").select(SELECT).order("display_order").order("name");
+  const { data, error } = await supabase.from("suppliers").select(SELECT).order("name");
   if (error) throw error;
   return (data as unknown as AdminSupplier[]).map(withPlace);
 }
