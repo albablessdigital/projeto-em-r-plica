@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { GoogleButton } from "@/components/GoogleButton";
 import { HiddenName } from "@/components/SupplierRow";
-import { brand } from "@/config/brand";
+import { brand, money } from "@/config/brand";
 import { countsQuery } from "@/lib/supplier-queries";
 import { sellsText } from "@/lib/supplier-text";
 import { chosenPlan, unlockTarget } from "@/lib/unlock-target";
@@ -53,8 +53,8 @@ export function Offer({ supplier }: { supplier?: Supplier }) {
       {hasPdf ? (
         <p>
           <span className="block text-muted-foreground">Você já tem o PDF. Complete e leve o app:</span>
-          <span className="font-display text-5xl leading-tight whitespace-nowrap">{brand.upgradePrice}</span>{" "}
-          <span className="text-muted-foreground">uma vez só, no Pix</span>
+          <span className="font-display text-5xl leading-tight whitespace-nowrap">{money(brand.prices.upgrade.pix)}</span>{" "}
+          <span className="text-muted-foreground">no Pix, ou {money(brand.prices.upgrade.card)} no cartão</span>
         </p>
       ) : (
         <PlanPicker value={plan} onChange={setPlan} total={total} />
@@ -66,7 +66,7 @@ export function Offer({ supplier }: { supplier?: Supplier }) {
       )}
       {user ? (
         <Link to="/entrar" onClick={remember} className="flex min-h-[58px] items-center justify-center rounded-lg bg-primary px-4 text-lg font-bold text-primary-foreground">
-          Continuar para o Pix
+          Continuar para o pagamento
         </Link>
       ) : (
         <GoogleButton redirectTo="/entrar" label="Continuar com Google" onStart={remember} />

@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Search } from "lucide-react";
 import { SupplierRow } from "@/components/SupplierRow";
-import { brand, sellMessage, whatsappLink } from "@/config/brand";
+import { brand, money, sellMessage, whatsappLink } from "@/config/brand";
 import { isFreeCategory } from "@/config/masking";
 import { categories } from "@/data/categories";
 import { useAccess } from "@/hooks/use-access";
@@ -94,7 +94,7 @@ function Index() {
           </section>
           {!hasAccess && (
             <p className="text-muted-foreground">
-              Acesso a todos: <b className="text-foreground">{brand.accessPrice}, uma vez só.</b> Só o PDF: {brand.pdfPrice}.
+              Acesso a todos: <b className="text-foreground">{money(brand.prices.acesso.pix)} no Pix, uma vez só.</b> Só o PDF: {money(brand.prices.pdf.pix)}.
               <Link to="/entrar" className="flex min-h-11 items-center font-bold text-primary">Como funciona</Link>
             </p>
           )}

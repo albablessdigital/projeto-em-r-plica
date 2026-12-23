@@ -10,10 +10,10 @@ App instalável no celular (PWA) com um catálogo de fornecedores para óticas d
 ## O que o app faz
 - Vitrine grátis com busca e categorias. Quem não pagou vê só categoria e condições (Importação é aberta).
 - Perfil do fornecedor no estilo do perfil do WhatsApp Business.
-- Login com Google e Pix único de R$ 47,90 para liberar nome, foto, endereço e contatos.
+- Login com Google e pagamento único (R$ 47,90 no Pix, R$ 52,90 no cartão) para liberar nome, foto, endereço e contatos.
 - Salvar fornecedores (no próprio aparelho).
 - Painel admin: cadastro, importação por planilha, publicação em lote, validação de contatos.
-- Três compras no Pix: Acesso + PDF (R$ 47,90), só o PDF com 50 fornecedores (R$ 29,90) e complemento do PDF para o app (R$ 18,00).
+- Três compras, Pix / cartão: Acesso + PDF (R$ 47,90 / 52,90), só o PDF com 50 fornecedores (R$ 29,90 / 34,90) e complemento do PDF para o app (R$ 18 / 23).
 - Estorno tira o que foi comprado (o PDF já baixado fica com a pessoa).
 
 ## O que NÃO faz

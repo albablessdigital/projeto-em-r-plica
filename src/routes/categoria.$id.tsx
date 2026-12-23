@@ -5,7 +5,7 @@ import { ChevronLeft, Search } from "lucide-react";
 import { categoryLabel, normalizeText } from "@/data/categories";
 import { useContacts } from "@/hooks/use-contacts";
 import { SupplierRow } from "@/components/SupplierRow";
-import { brand } from "@/config/brand";
+import { brand, money } from "@/config/brand";
 import { productTags } from "@/lib/supplier-text";
 import { ErrorState, Loading } from "@/components/States";
 import { categoryQuery } from "@/lib/supplier-queries";
@@ -119,7 +119,7 @@ function CategoryPage({ id }: { id: string }) {
       {masked && (
         <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-border bg-card px-4 py-3 shadow-[0_-6px_18px_rgba(12,31,63,.08)] md:bottom-0">
           <Link to="/entrar" className="mx-auto flex min-h-14 max-w-3xl items-center justify-center rounded-lg bg-primary px-4 text-lg font-bold text-primary-foreground">
-            Liberar tudo por {brand.accessPrice}
+            Liberar tudo por {money(brand.prices.acesso.pix)}
           </Link>
         </div>
       )}

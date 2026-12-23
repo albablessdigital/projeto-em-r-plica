@@ -19,7 +19,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminImportarRouteImport } from './routes/admin.importar'
 import { Route as AdminSemFotoRouteImport } from './routes/admin.sem-foto'
 import { Route as AdminValidarRouteImport } from './routes/admin.validar'
-import { Route as ApiAsaasWebhookRouteImport } from './routes/api/asaas-webhook'
+import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe-webhook'
 import { Route as CategoriaIdRouteImport } from './routes/categoria.$id'
 import { Route as FornecedorIdRouteImport } from './routes/fornecedor.$id'
 import { Route as AdminFornecedorIdRouteImport } from './routes/admin.fornecedor.$id'
@@ -75,9 +75,9 @@ const AdminValidarRoute = AdminValidarRouteImport.update({
   path: '/validar',
   getParentRoute: () => AdminRoute,
 } as any)
-const ApiAsaasWebhookRoute = ApiAsaasWebhookRouteImport.update({
-  id: '/api/asaas-webhook',
-  path: '/api/asaas-webhook',
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: '/api/stripe-webhook',
+  path: '/api/stripe-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriaIdRoute = CategoriaIdRouteImport.update({
@@ -111,7 +111,7 @@ export interface FileRoutesByFullPath {
   '/admin/importar': typeof AdminImportarRoute
   '/admin/sem-foto': typeof AdminSemFotoRoute
   '/admin/validar': typeof AdminValidarRoute
-  '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
+  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -127,7 +127,7 @@ export interface FileRoutesByTo {
   '/admin/importar': typeof AdminImportarRoute
   '/admin/sem-foto': typeof AdminSemFotoRoute
   '/admin/validar': typeof AdminValidarRoute
-  '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
+  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin': typeof AdminIndexRoute
@@ -145,7 +145,7 @@ export interface FileRoutesById {
   '/admin/importar': typeof AdminImportarRoute
   '/admin/sem-foto': typeof AdminSemFotoRoute
   '/admin/validar': typeof AdminValidarRoute
-  '/api/asaas-webhook': typeof ApiAsaasWebhookRoute
+  '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/categoria/$id': typeof CategoriaIdRoute
   '/fornecedor/$id': typeof FornecedorIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -164,7 +164,7 @@ export interface FileRouteTypes {
     | '/admin/importar'
     | '/admin/sem-foto'
     | '/admin/validar'
-    | '/api/asaas-webhook'
+    | '/api/stripe-webhook'
     | '/categoria/$id'
     | '/fornecedor/$id'
     | '/admin/'
@@ -180,7 +180,7 @@ export interface FileRouteTypes {
     | '/admin/importar'
     | '/admin/sem-foto'
     | '/admin/validar'
-    | '/api/asaas-webhook'
+    | '/api/stripe-webhook'
     | '/categoria/$id'
     | '/fornecedor/$id'
     | '/admin'
@@ -197,7 +197,7 @@ export interface FileRouteTypes {
     | '/admin/importar'
     | '/admin/sem-foto'
     | '/admin/validar'
-    | '/api/asaas-webhook'
+    | '/api/stripe-webhook'
     | '/categoria/$id'
     | '/fornecedor/$id'
     | '/admin/'
@@ -212,7 +212,7 @@ export interface RootRouteChildren {
   EntrarRoute: typeof EntrarRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   SalvosRoute: typeof SalvosRoute
-  ApiAsaasWebhookRoute: typeof ApiAsaasWebhookRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   CategoriaIdRoute: typeof CategoriaIdRoute
   FornecedorIdRoute: typeof FornecedorIdRoute
   ApiPublicPainelMetricasRoute: typeof ApiPublicPainelMetricasRoute
@@ -290,11 +290,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminValidarRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/api/asaas-webhook': {
-      id: '/api/asaas-webhook'
-      path: '/api/asaas-webhook'
-      fullPath: '/api/asaas-webhook'
-      preLoaderRoute: typeof ApiAsaasWebhookRouteImport
+    '/api/stripe-webhook': {
+      id: '/api/stripe-webhook'
+      path: '/api/stripe-webhook'
+      fullPath: '/api/stripe-webhook'
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categoria/$id': {
@@ -353,7 +353,7 @@ const rootRouteChildren: RootRouteChildren = {
   EntrarRoute: EntrarRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   SalvosRoute: SalvosRoute,
-  ApiAsaasWebhookRoute: ApiAsaasWebhookRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   CategoriaIdRoute: CategoriaIdRoute,
   FornecedorIdRoute: FornecedorIdRoute,
   ApiPublicPainelMetricasRoute: ApiPublicPainelMetricasRoute,

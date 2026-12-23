@@ -7,7 +7,7 @@
 | `supplier_places` | endereço e mapa | nada | só Importação | publicados | tudo |
 | `supplier_notes` | notas internas | nada | nada | nada | tudo |
 | `user_access` | quem pagou | nada | só o próprio | só o próprio | só o próprio |
-| `pix_charges`, `asaas_events` | cobranças (produto, nome do comprador) e avisos do Asaas | nada | nada | nada | só o servidor |
+| `pix_charges`, `asaas_events` | cobranças (produto, nome do comprador) e avisos do Stripe (os nomes "asaas" ficaram do provedor anterior) | nada | nada | nada | só o servidor |
 | `user_roles` | papel admin | nada | só o próprio | só o próprio | só por SQL manual |
 
 \* A vitrine roda no servidor e mostra ao visitante o telefone dos fornecedores de Importação.

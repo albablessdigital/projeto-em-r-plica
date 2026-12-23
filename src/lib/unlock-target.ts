@@ -30,7 +30,7 @@ export const unlockTarget = {
   },
 };
 
-// "Pix recebido" aparece só logo depois do pagamento.
+// "Pagamento recebido" aparece só logo depois do pagamento.
 export const markPaid = () => void (paidAt = Date.now());
 export const justPaid = () => Date.now() - paidAt < 3 * 60 * 1000;
 

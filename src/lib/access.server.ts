@@ -1,41 +1,38 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import * as asaas from "./asaas.server";
-import { isProduct, PAID, paymentOutcome, PRICES, readChargeRef, type PaymentOutcome, type Product } from "./payment-rules";
+import * as stripe from "./stripe.server";
+import { paymentOutcome, readChargeRef, STATUS, type PaymentOutcome } from "./payment-rules";
 
 // user_access, pix_charges e asaas_events ainda não estão nos tipos gerados pelo Lovable.
+// O pagamento é do Stripe; os nomes "asaas" ficaram do provedor anterior e guardam os ids do Stripe.
 export const paymentDb = () => supabaseAdmin as unknown as SupabaseClient;
 
 function check(error: { message: string } | null, where: string) {
   if (error) throw new Error(`${where}: ${error.message}`);
 }
 
-// Pergunta ao Asaas como está a cobrança e deixa o que foi comprado igual a isso.
+// Pergunta ao Stripe como está o pagamento e deixa o que foi comprado igual a isso.
 // Pode rodar várias vezes (webhook repetido, tela aberta): o resultado é o mesmo.
 export async function syncPayment(paymentId: string): Promise<PaymentOutcome> {
   const db = paymentDb();
-  const pay = await asaas.getPayment(paymentId);
+  const pay = await stripe.getPayment(paymentId);
+  const ref = readChargeRef(pay.ref);
+  if (!ref) return "pending"; // pagamento de outro assunto da mesma conta
+  const { userId, product } = ref;
+  const outcome = paymentOutcome(pay);
 
-  const found = await db.from("pix_charges").select("user_id,product").eq("asaas_payment_id", paymentId).maybeSingle();
+  // O Pix já foi gravado ao gerar o código. O cartão é gravado aqui, na primeira notícia dele.
+  const found = await db.from("pix_charges").select("user_id").eq("asaas_payment_id", paymentId).maybeSingle();
   check(found.error, "ler cobrança");
-  let userId = found.data?.user_id as string | undefined;
-  let product: Product = isProduct(found.data?.product) ? found.data.product : "acesso";
-
-  if (!userId) {
-    // A cobrança existe no Asaas mas não foi gravada aqui: recupera pelo que está anotado nela.
-    const ref = readChargeRef(pay.externalReference);
-    if (!ref) return "pending"; // cobrança de outro assunto da mesma conta
+  if (!found.data) {
+    if (outcome === "canceled") return outcome;
     const { error } = await db
       .from("pix_charges")
-      .insert({ user_id: ref.userId, asaas_payment_id: paymentId, status: pay.status, value: pay.value, product: ref.product });
+      .insert({ user_id: userId, asaas_payment_id: paymentId, status: STATUS[outcome], value: pay.value, product, buyer_name: pay.buyer });
     if (error?.code === "23503") return "pending"; // usuário não existe mais
     if (error && error.code !== "23505") check(error, "gravar cobrança");
-    ({ userId, product } = ref);
   }
-
-  const outcome = paymentOutcome(pay, PRICES[product]);
-  const status = pay.deleted ? "DELETED" : pay.status;
-  check((await db.from("pix_charges").update({ status }).eq("asaas_payment_id", paymentId)).error, "atualizar cobrança");
+  check((await db.from("pix_charges").update({ status: STATUS[outcome] }).eq("asaas_payment_id", paymentId)).error, "atualizar cobrança");
 
   // O PDF é de quem tem uma cobrança paga (hasPdf). O app precisa também da linha em user_access.
   if (outcome === "paid") {
@@ -49,12 +46,28 @@ export async function syncPayment(paymentId: string): Promise<PaymentOutcome> {
       check(error, "liberar acesso");
     }
     await record(`acesso:${paymentId}`, "ACCESS_GRANTED", paymentId);
+    await cancelOthers(userId, paymentId);
   }
   if (outcome === "refunded") {
     check((await db.from("user_access").delete().eq("asaas_payment_id", paymentId)).error, "retirar acesso");
     await record(`estorno:${paymentId}`, "ACCESS_REVOKED", paymentId);
   }
   return outcome;
+}
+
+// Pagou: os outros códigos Pix abertos da mesma pessoa deixam de valer, para ela não pagar duas vezes.
+async function cancelOthers(userId: string, paidId: string) {
+  const { data } = await paymentDb().from("pix_charges").select("asaas_payment_id").eq("user_id", userId).eq("status", "PENDING");
+  for (const c of data ?? []) {
+    const id = c.asaas_payment_id as string;
+    if (id === paidId) continue;
+    try {
+      await stripe.cancelPayment(id);
+      await paymentDb().from("pix_charges").update({ status: STATUS.canceled }).eq("asaas_payment_id", id);
+    } catch {
+      /* já pago ou vencido: o próximo aviso do Stripe acerta */
+    }
+  }
 }
 
 /** Comprou o PDF e ele não foi estornado. Quem tem o acesso completo também leva o PDF. */
@@ -64,7 +77,7 @@ export async function hasPaidPdf(userId: string): Promise<boolean> {
     .select("id")
     .eq("user_id", userId)
     .eq("product", "pdf")
-    .in("status", PAID)
+    .eq("status", STATUS.paid)
     .limit(1);
   check(error, "ler compra do PDF");
   return !!data?.length;

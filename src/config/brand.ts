@@ -9,14 +9,13 @@ export const brand = {
   supportEmail: "contato@opticahub.com.br",
   // Número fictício (somente dígitos, com DDI 55) — trocar pelo WhatsApp real de suporte.
   supportWhatsapp: "5511900000000",
-  // Preços: Pix único, sem mensalidade. Mude o texto e o número juntos (há teste que confere).
-  // access = app com todos + PDF. pdf = só o PDF. upgrade = quem tem o PDF e quer o app.
-  accessPrice: "R$ 47,90",
-  accessPriceValue: 47.9,
-  pdfPrice: "R$ 29,90",
-  pdfPriceValue: 29.9,
-  upgradePrice: "R$ 18,00",
-  upgradePriceValue: 18,
+  // Preços: pagamento único, sem mensalidade. No Pix há R$ 5 de desconto.
+  // acesso = app com todos + PDF. pdf = só o PDF. upgrade = quem tem o PDF e quer o app.
+  prices: {
+    acesso: { pix: 47.9, card: 52.9 },
+    pdf: { pix: 29.9, card: 34.9 },
+    upgrade: { pix: 18, card: 23 },
+  },
   pdfSuppliers: 50,
   // Cores tiradas do logo. O verde é só do WhatsApp e do que é grátis ou já liberado.
   colors: {
@@ -27,6 +26,8 @@ export const brand = {
     highlight: "#8FC4F2",
   },
 } as const;
+
+export const money = (v: number) => `R$\u00a0${v.toFixed(2).replace(".", ",")}`;
 
 export const siteUrl = `https://${brand.domain}`;
 

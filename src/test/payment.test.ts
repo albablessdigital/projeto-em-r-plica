@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { brand } from "@/config/brand";
-import { chargeRef, paymentOutcome, pixExpiry, PRICES, productFor, readChargeRef } from "@/lib/payment-rules";
+import { createHmac } from "node:crypto";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { brand, money } from "@/config/brand";
+import { CARD_PRICES, cents, chargeRef, PRICES, productFor, readChargeRef } from "@/lib/payment-rules";
+import { validSignature } from "@/lib/stripe-signature";
 import { paymentNames, productTags, sellsText, shipsText } from "@/lib/supplier-text";
 import { waDigits, webUrl, type Supplier } from "@/lib/supplier-model";
 
@@ -12,114 +14,165 @@ let pay: Row = {};
 // Banco de mentira, só com o que o pagamento usa.
 function from(name: string) {
   const rows = (t[name] ??= []);
-  const eq = (fn: (match: Row[]) => void) => ({
-    eq: async (c: string, v: unknown) => {
-      fn(rows.filter((r) => r[c] === v));
-      return { error: null };
+  const chain = (done: (m: Row[]) => void, m = rows): object => ({
+    eq: (c: string, v: unknown) => chain(done, m.filter((r) => r[c] === v)),
+    maybeSingle: async () => ({ data: m[0] ?? null, error: null }),
+    then: (ok: (v: unknown) => void) => {
+      done(m);
+      ok({ data: [...m], error: null });
     },
   });
   return {
-    select: () => ({
-      eq: (c: string, v: unknown) => ({
-        maybeSingle: async () => ({ data: rows.find((r) => r[c] === v) ?? null, error: null }),
-      }),
-    }),
+    select: () => chain(() => undefined),
     insert: async (r: Row) => {
       rows.push(r);
       return { error: null };
     },
-    update: (p: Row) => eq((m) => m.forEach((r) => Object.assign(r, p))),
-    delete: () => eq((m) => m.forEach((r) => rows.splice(rows.indexOf(r), 1))),
+    update: (p: Row) => chain((m) => m.forEach((r) => Object.assign(r, p))),
+    delete: () => chain((m) => m.forEach((r) => rows.splice(rows.indexOf(r), 1))),
     upsert: async (r: Row) => {
       if (!rows.some((x) => x[pk[name]!] === r[pk[name]!])) rows.push(r);
       return { error: null };
     },
   };
 }
+const canceled: string[] = [];
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: (n: string) => from(n) } }));
-vi.mock("@/lib/asaas.server", () => ({ getPayment: async () => pay }));
+vi.mock("@/lib/stripe.server", async (real) => ({
+  ...(await real<object>()),
+  getPayment: async () => pay,
+  cancelPayment: async (id: string) => void canceled.push(id),
+}));
 
 const user = "11111111-1111-4111-8111-111111111111";
-const sync = async () => (await import("@/lib/access.server")).syncPayment("pay_1");
+const sync = async () => (await import("@/lib/access.server")).syncPayment("pi_1");
+const row = (product: string, more: Row = {}): Row => ({ user_id: user, asaas_payment_id: "pi_1", status: "PENDING", product, ...more });
 
 describe("Pagamento", () => {
   beforeEach(() => {
     for (const k of Object.keys(t)) delete t[k];
-    t["pix_charges"] = [{ user_id: user, asaas_payment_id: "pay_1", status: "PENDING", value: 47.9 }];
-    pay = { id: "pay_1", status: "RECEIVED", value: 47.9, externalReference: user };
+    canceled.length = 0;
+    t["pix_charges"] = [row("acesso")];
+    pay = { status: "succeeded", returned: false, value: 47.9, ref: `${user}:acesso`, buyer: null };
   });
 
   it("pago libera uma vez só, mesmo com aviso repetido", async () => {
     expect(await sync()).toBe("paid");
     await sync();
     expect(t["user_access"]).toHaveLength(1);
+    expect(t["pix_charges"]![0]!["status"]).toBe("PAID");
     expect(t["asaas_events"]!.map((e) => e["event"])).toEqual(["ACCESS_GRANTED"]);
   });
-  it("não pago não libera", async () => {
-    pay["status"] = "PENDING";
+  it("não pago não libera, e Pix vencido deixa de valer", async () => {
+    pay["status"] = "requires_action";
     expect(await sync()).toBe("pending");
+    pay["status"] = "requires_payment_method";
+    expect(await sync()).toBe("canceled");
+    expect(t["pix_charges"]![0]!["status"]).toBe("CANCELED");
     expect(t["user_access"] ?? []).toHaveLength(0);
   });
-  it("estorno tira o acesso e fica registrado", async () => {
+  it("devolução tira o acesso e fica registrada", async () => {
     await sync();
-    pay["status"] = "REFUNDED";
+    pay["returned"] = true;
     expect(await sync()).toBe("refunded");
     expect(t["user_access"]).toHaveLength(0);
     expect(t["asaas_events"]!.map((e) => e["event"])).toEqual(["ACCESS_GRANTED", "ACCESS_REVOKED"]);
   });
-  it("cobrança que não foi gravada aqui é recuperada pelo usuário", async () => {
-    t["pix_charges"] = [];
+  it("cartão é gravado na primeira notícia, com o valor cobrado, e o Pix aberto é cancelado", async () => {
+    t["pix_charges"] = [row("acesso", { asaas_payment_id: "pi_velho" })];
+    Object.assign(pay, { value: 52.9, buyer: "MARIA S" });
     expect(await sync()).toBe("paid");
+    expect(t["pix_charges"][1]).toMatchObject({ user_id: user, value: 52.9, status: "PAID", buyer_name: "MARIA S" });
     expect(t["user_access"]![0]!["user_id"]).toBe(user);
+    expect(canceled).toEqual(["pi_velho"]);
+    expect(t["pix_charges"][0]!["status"]).toBe("CANCELED");
   });
-  it("cobrança de outro assunto é ignorada", async () => {
+  it("cartão recusado não grava nada", async () => {
     t["pix_charges"] = [];
-    pay["externalReference"] = "pedido 123";
-    expect(await sync()).toBe("pending");
+    pay["status"] = "requires_payment_method";
+    expect(await sync()).toBe("canceled");
+    expect(t["pix_charges"]).toHaveLength(0);
+  });
+  it("pagamento de outro assunto é ignorado", async () => {
+    t["pix_charges"] = [];
+    for (const ref of [null, "pedido 123", user]) {
+      pay["ref"] = ref;
+      expect(await sync()).toBe("pending");
+    }
     expect(t["user_access"] ?? []).toHaveLength(0);
   });
-  it("valor menor que o preço não libera", () => {
-    expect(paymentOutcome({ status: "RECEIVED", value: 1 }, 47.9)).toBe("pending");
-  });
-  it("só o PDF não libera o app; o complemento de R$ 18 libera", async () => {
-    t["pix_charges"] = [{ user_id: user, asaas_payment_id: "pay_1", status: "PENDING", value: 29.9, product: "pdf" }];
-    pay["value"] = 29.9;
+  it("só o PDF não libera o app; o complemento libera", async () => {
+    t["pix_charges"] = [row("pdf")];
+    pay["ref"] = `${user}:pdf`;
     expect(await sync()).toBe("paid");
     expect(t["user_access"] ?? []).toHaveLength(0);
-    expect(t["pix_charges"][0]!["status"]).toBe("RECEIVED");
-    expect(t["asaas_events"]).toHaveLength(1);
+    expect(t["pix_charges"][0]!["status"]).toBe("PAID");
 
-    t["pix_charges"] = [{ user_id: user, asaas_payment_id: "pay_1", status: "PENDING", value: 18, product: "upgrade" }];
-    pay["value"] = 18;
+    t["pix_charges"] = [row("upgrade")];
+    pay["ref"] = `${user}:upgrade`;
     expect(await sync()).toBe("paid");
     expect(t["user_access"]).toHaveLength(1);
-  });
-  it("pagar R$ 29,90 numa cobrança de acesso completo não libera", async () => {
-    pay["value"] = 29.9;
-    expect(await sync()).toBe("pending");
-    expect(t["user_access"] ?? []).toHaveLength(0);
   });
   it("cada plano tem o produto certo", () => {
     expect(productFor("acesso", false)).toBe("acesso");
     expect(productFor("acesso", true)).toBe("upgrade");
     expect(productFor("pdf", false)).toBe("pdf");
     expect(readChargeRef(chargeRef(user, "pdf"))).toEqual({ userId: user, product: "pdf" });
-    expect(readChargeRef("pedido 123")).toBeNull();
   });
-  it("os preços escritos são os mesmos que são cobrados", () => {
-    const text = (v: number) => `R$ ${v.toFixed(2).replace(".", ",")}`;
-    expect(brand.accessPrice).toBe(text(PRICES.acesso));
-    expect(brand.pdfPrice).toBe(text(PRICES.pdf));
-    expect(brand.upgradePrice).toBe(text(PRICES.upgrade));
-    expect(PRICES.pdf + PRICES.upgrade).toBeCloseTo(PRICES.acesso);
+  it("no Pix são R$ 5 a menos que no cartão, em todos", () => {
+    for (const p of ["acesso", "pdf", "upgrade"] as const) expect(cents(CARD_PRICES[p]) - cents(PRICES[p])).toBe(500);
+    expect([PRICES.acesso, PRICES.pdf, PRICES.upgrade].map(cents)).toEqual([4790, 2990, 1800]);
+    expect(cents(PRICES.pdf) + cents(PRICES.upgrade)).toBe(cents(PRICES.acesso));
+    expect(money(52.9)).toBe("R$\u00a052,90");
   });
   it("o PDF tem 50 fornecedores, sem repetir", async () => {
     const { pdfEdition } = await import("@/data/pdf-edition.server");
     expect(new Set(pdfEdition.supplierIds).size).toBe(brand.pdfSuppliers);
   });
-  it("lê a validade do Pix no horário de Brasília e não quebra se faltar", () => {
-    expect(pixExpiry("2026-12-24 23:59:59")).toBe("2026-12-25T02:59:59.000Z");
-    expect(pixExpiry(undefined, 0)).toBe("1970-01-02T00:00:00.000Z");
+});
+
+describe("Stripe", () => {
+  const sent: { url: string; body: URLSearchParams }[] = [];
+  beforeEach(() => {
+    sent.length = 0;
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_live_x");
+    vi.stubGlobal("fetch", async (url: string, init: { body: string }) => {
+      sent.push({ url, body: new URLSearchParams(init.body) });
+      return new Response(
+        JSON.stringify({ id: "pi_9", status: "requires_action", url: "https://checkout.stripe.com/x", next_action: { pix_display_qr_code: { data: "000201", image_url_png: "https://qr/x.png", expires_at: 1798000000 } } }),
+      );
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  it("chave de teste não liga o pagamento", async () => {
+    const { stripeEnabled } = await import("@/lib/stripe.server");
+    expect(stripeEnabled()).toBe(true);
+    vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
+    expect(stripeEnabled()).toBe(false);
+  });
+  it("Pix cobra com desconto e cartão cobra o preço cheio", async () => {
+    const s = await import("@/lib/stripe.server");
+    const pix = await s.createPix(user, "acesso", { name: "Maria", email: "a@b.c", taxId: "1" });
+    expect(pix.payload).toBe("000201");
+    expect(sent[0]!.body.get("amount")).toBe("4790");
+    expect(sent[0]!.body.get("metadata[ref]")).toBe(`${user}:acesso`);
+    await s.createCardPage(user, "acesso", "a@b.c", "https://opticahub.com.br");
+    expect(sent[1]!.body.get("line_items[0][price_data][unit_amount]")).toBe("5290");
+    expect(sent[1]!.body.get("payment_intent_data[metadata][ref]")).toBe(`${user}:acesso`);
+    expect(sent[1]!.body.get("success_url")).toBe("https://opticahub.com.br/entrar?pago={CHECKOUT_SESSION_ID}");
+  });
+  it("aviso só vale com assinatura certa e recente", async () => {
+    const now = 1_798_000_000_000;
+    const sig = createHmac("sha256", "whsec_x").update(`${now / 1000}.{}`).digest("hex");
+    const head = `t=${now / 1000},v1=${sig}`;
+    expect(await validSignature("{}", head, "whsec_x", now)).toBe(true);
+    expect(await validSignature("{ }", head, "whsec_x", now)).toBe(false);
+    expect(await validSignature("{}", head, "outro", now)).toBe(false);
+    expect(await validSignature("{}", head, "whsec_x", now + 6 * 60 * 1000)).toBe(false);
+    expect(await validSignature("{}", null, "whsec_x", now)).toBe(false);
   });
 });
 

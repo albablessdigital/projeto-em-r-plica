@@ -8,7 +8,7 @@
 | Hospedagem | Lovable (preview e publicação) |
 | Código | GitHub `albablessdigital/projeto-em-r-plica`, sincronizado com o Lovable nos dois sentidos |
 | Testes | Vitest |
-| Pagamento | Pix único pelo Asaas (produção) |
+| Pagamento | Pix e cartão pelo Stripe (produção) |
 
 ## Regras de arquitetura
 - Marca (nome, cores, contatos) só em `src/config/brand.ts`.

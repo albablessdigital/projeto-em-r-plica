@@ -5,13 +5,13 @@ Vitrine mascarada ─► Categoria ou busca ─► Fornecedor ("Ver contato")
                                                  ▼
                                         /entrar (Google)
                                                  ▼
-                              nome + CPF/CNPJ ─► Pix R$ 47,90 (copia e cola, QR)
+                              Pix R$ 47,90 (nome + CPF, copia e cola) ou cartão R$ 52,90 (página do Stripe)
                                                  ▼
-             webhook do Asaas ou a própria tela confere ─► volta ao mesmo fornecedor ─► instalar o app
+             webhook do Stripe ou a própria tela confere ─► volta ao mesmo fornecedor ─► instalar o app
                                                  ▼
                         vitrine completa: nome, foto, endereço, WhatsApp
 ```
-Estorno no Asaas ─► acesso retirado. Sem a chave do Asaas ─► a tela diz que o pagamento abre em breve.
+Devolução no Stripe ─► acesso retirado. Sem a chave do Stripe ─► a tela diz que o pagamento abre em breve.
 
 ## Telas
 `/` vitrine · `/categoria/:id` · `/fornecedor/:id` · `/entrar` · `/salvos` · `/ajuda` · `/privacidade`

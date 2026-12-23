@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isValidCpfCnpj, onlyDigits } from "./cpf";
-import { pixExpiry, PRICES, productFor, type Plan, type Product } from "./payment-rules";
+import { siteUrl } from "@/config/brand";
+import { PRICES, productFor, type Plan, type Product } from "./payment-rules";
 
 export interface Pix {
   payload: string;
@@ -47,9 +48,9 @@ async function owned(supabase: { rpc: unknown }, userId: string) {
 export const getAccessStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { asaasEnabled } = await import("./asaas.server");
+    const { stripeEnabled } = await import("./stripe.server");
     const own = await owned(context.supabase, context.userId);
-    const enabled = asaasEnabled();
+    const enabled = stripeEnabled();
     const pix: Partial<Record<Plan, Pix | null>> = {};
     if (enabled && !own.hasAccess) {
       pix.acesso = await pendingPix(context.userId, productFor("acesso", own.hasPdf));
@@ -58,18 +59,18 @@ export const getAccessStatus = createServerFn({ method: "GET" })
     return { enabled, ...own, pix };
   });
 
-// Confere no Asaas se o Pix caiu. Assim a compra libera mesmo se o webhook atrasar ou falhar.
+// Confere no Stripe se o Pix caiu. Assim a compra libera mesmo se o webhook atrasar ou falhar.
 export const checkPixPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { asaasEnabled } = await import("./asaas.server");
-    if (asaasEnabled()) {
+    const { stripeEnabled } = await import("./stripe.server");
+    if (stripeEnabled()) {
       const { paymentDb, syncPayment } = await import("./access.server");
       const { data } = await paymentDb()
         .from("pix_charges")
         .select("asaas_payment_id")
         .eq("user_id", context.userId)
-        .in("status", ["PENDING", "OVERDUE"])
+        .eq("status", "PENDING")
         .order("created_at", { ascending: false })
         .limit(3);
       for (const c of data ?? []) await syncPayment(c.asaas_payment_id as string);
@@ -90,9 +91,9 @@ export const startPixPayment = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const asaas = await import("./asaas.server");
+    const stripe = await import("./stripe.server");
     const { paymentDb } = await import("./access.server");
-    if (!asaas.asaasEnabled()) throw new Error("Pagamento ainda não está ligado");
+    if (!stripe.stripeEnabled()) throw new Error("Pagamento ainda não está ligado");
 
     const own = await owned(context.supabase, context.userId);
     if (own.hasAccess || (data.plan === "pdf" && own.hasPdf)) return { paid: true as const };
@@ -100,24 +101,21 @@ export const startPixPayment = createServerFn({ method: "POST" })
     const old = await pendingPix(context.userId, product);
     if (old) return { paid: false as const, pix: old };
 
-    const email = (context.claims as { email?: string }).email;
-    const customer = await asaas.createCustomer(data.name, onlyDigits(data.cpfCnpj), email);
-    const pay = await asaas.createPixPayment(customer.id, context.userId, product);
-    const qr = await asaas.getPixQr(pay.id);
+    const email = (context.claims as { email?: string }).email ?? "";
+    const pix = await stripe.createPix(context.userId, product, { name: data.name, email, taxId: onlyDigits(data.cpfCnpj) });
     const { error } = await paymentDb()
       .from("pix_charges")
       .upsert(
         {
           user_id: context.userId,
-          asaas_payment_id: pay.id,
-          asaas_customer_id: customer.id,
-          status: pay.status,
+          asaas_payment_id: pix.id,
+          status: "PENDING",
           value: PRICES[product],
           product,
           buyer_name: data.name,
-          pix_payload: qr.payload,
-          pix_image: qr.encodedImage,
-          pix_expires_at: pixExpiry(qr.expirationDate),
+          pix_payload: pix.payload,
+          pix_image: pix.image,
+          pix_expires_at: pix.expiresAt,
         },
         { onConflict: "asaas_payment_id" },
       );
@@ -125,5 +123,33 @@ export const startPixPayment = createServerFn({ method: "POST" })
       console.error("[pix] gravar cobrança", error.message);
       throw new Error("Falha ao salvar cobrança");
     }
-    return { paid: false as const, pix: { payload: qr.payload, image: qr.encodedImage } };
+    return { paid: false as const, pix: { payload: pix.payload, image: pix.image } };
+  });
+
+// Só volta para o nosso site ou para a versão de teste do Lovable.
+const safeOrigin = (o: string) => (/^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(o) || o === siteUrl || o === `https://www.${new URL(siteUrl).host}` ? o : siteUrl);
+
+// Cartão: abre a página do Stripe. O preço vem do servidor.
+export const startCardPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ plan: z.enum(["acesso", "pdf"]), origin: z.string().max(200) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const stripe = await import("./stripe.server");
+    if (!stripe.stripeEnabled()) throw new Error("Pagamento ainda não está ligado");
+    const own = await owned(context.supabase, context.userId);
+    if (own.hasAccess || (data.plan === "pdf" && own.hasPdf)) return { paid: true as const };
+    const email = (context.claims as { email?: string }).email ?? "";
+    const url = await stripe.createCardPage(context.userId, productFor(data.plan, own.hasPdf), email, safeOrigin(data.origin));
+    return { paid: false as const, url };
+  });
+
+// Voltou da página do cartão: confere no Stripe e libera na hora, sem esperar o webhook.
+export const confirmCardPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ session: z.string().regex(/^cs_[A-Za-z0-9_]{10,200}$/) }).parse(d))
+  .handler(async ({ data }) => {
+    const { paymentOfCardPage } = await import("./stripe.server");
+    const { syncPayment } = await import("./access.server");
+    const id = await paymentOfCardPage(data.session);
+    return { paid: !!id && (await syncPayment(id)) === "paid" };
   });
