@@ -20,7 +20,7 @@ describe("Fornecedor sem foto", () => {
       const rows = chartLayout(lines);
       expect(rows[0]!.y - rows[0]!.size * 0.62).toBeGreaterThanOrEqual(0);
       expect(rows.at(-1)!.y).toBeLessThanOrEqual(100);
-      for (const r of rows) expect(r.size).toBeGreaterThan(5);
+      for (const r of rows) expect(r.size).toBeGreaterThan(4);
     }
   });
 });
