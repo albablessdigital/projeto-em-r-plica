@@ -5,9 +5,9 @@ Vitrine mascarada ─► Categoria ou busca ─► Fornecedor ("Ver contato")
                                                  ▼
                                         /entrar (Google)
                                                  ▼
-                              nome + CPF/CNPJ ─► Pix R$ 47,90 (QR e copia e cola)
+                              nome + CPF/CNPJ ─► Pix R$ 47,90 (copia e cola, QR)
                                                  ▼
-             webhook do Asaas ou a própria tela confere ─► Conta liberada ─► instalar o app
+             webhook do Asaas ou a própria tela confere ─► volta ao mesmo fornecedor ─► instalar o app
                                                  ▼
                         vitrine completa: nome, foto, endereço, WhatsApp
 ```

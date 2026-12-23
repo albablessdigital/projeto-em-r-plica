@@ -15,14 +15,13 @@ const faq = [
   { q: "Paguei e não liberou. E agora?", a: "Abra a tela “Conta” e espere alguns segundos: ela confere o pagamento sozinha. Se não liberar, fale com a gente pelo botão acima." },
   { q: "Vendo para óticas. Como entro na lista?", a: "Chame a gente no WhatsApp pelo botão acima ou mande um e-mail. A gente cadastra sua empresa com foto, cidade e o que você vende." },
   { q: "Onde ficam meus salvos?", a: "Neste celular. Se trocar de aparelho, salve de novo." },
-  { q: "O que é “Perguntar”?", a: "É uma informação que ainda não temos. Pergunte direto ao fornecedor." },
   { q: "Como coloco o app na tela do celular?", a: "No Android (Chrome): toque nos três pontinhos e em “Instalar app”. No iPhone (Safari): toque em Compartilhar e em “Adicionar à Tela de Início”." },
 ];
 
 function HelpPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Ajuda</h1>
+      <h1 className="text-[2.4rem]">Ajuda</h1>
       <a
         href={whatsappLink(brand.supportWhatsapp, supportMessage)}
         target="_blank"
@@ -32,7 +31,7 @@ function HelpPage() {
         <MessageCircle className="size-7" aria-hidden /> Falar no WhatsApp
       </a>
       <section className="space-y-3 rounded-2xl bg-secondary p-5">
-        <h2 className="text-xl font-bold tracking-tight md:text-2xl">Você vende para óticas?</h2>
+        <h2 className="text-2xl">Você vende para óticas?</h2>
         <p className="text-base leading-relaxed">Entre para a lista e receba pedidos direto no seu WhatsApp.</p>
         <a
           href={whatsappLink(brand.supportWhatsapp, sellMessage)}
@@ -47,7 +46,7 @@ function HelpPage() {
         Ou mande um e-mail: <a className="font-bold text-primary underline" href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
       </p>
       <section className="space-y-3">
-        <h2 className="text-xl font-bold tracking-tight md:text-2xl">Perguntas frequentes</h2>
+        <h2 className="text-2xl">Perguntas frequentes</h2>
         {faq.map((f) => (
           <details key={f.q} className="rounded-xl border-2 border-border bg-card">
             <summary className="flex min-h-14 cursor-pointer items-center px-4 py-3 text-base leading-snug font-semibold">{f.q}</summary>

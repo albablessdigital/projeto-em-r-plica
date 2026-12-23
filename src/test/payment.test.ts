@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { brand } from "@/config/brand";
 import { paymentOutcome, pixExpiry } from "@/lib/payment-rules";
-import { shipsText } from "@/lib/supplier-text";
+import { productTags, shipsText } from "@/lib/supplier-text";
 import { waDigits, webUrl, type Supplier } from "@/lib/supplier-model";
 
 type Row = Record<string, unknown>;
@@ -104,5 +104,9 @@ describe("Links e textos do fornecedor", () => {
   it("não diz 'Perguntar' quando já se sabe que não envia", () => {
     const s = { shipsNationwide: false } as Supplier;
     expect(shipsText(s)).toBe("Não envia para todo o Brasil");
+  });
+  it("mostra o que vende sem repetir a categoria nem nome de feira", () => {
+    expect(productTags({ category: "armacoes", subcategories: ["Armações", "Armações Solares", "Metal"] })).toEqual(["Solares", "Metal"]);
+    expect(productTags({ category: "lentes", subcategories: ["Lentes", "LAMO 2026"] })).toEqual(["Lentes"]);
   });
 });

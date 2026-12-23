@@ -1,20 +1,24 @@
 import { useState } from "react";
 import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import {
-  AlignLeft, ArrowLeft, Bookmark, BookmarkCheck, Clock, CreditCard, Flag, Globe, MapPin,
-  Lock, MessageCircle, Package, Phone, Share2, Tag, Truck, X, type LucideIcon,
+  AlignLeft, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Clock, CreditCard, Flag, Globe, MapPin,
+  MessageCircle, Package, Phone as PhoneIcon, Share2, Truck, X, type LucideIcon,
 } from "lucide-react";
 import { categoryLabel } from "@/data/categories";
-import { formatPhone, waDigits } from "@/lib/supplier-model";
-import { supplierQuery } from "@/lib/supplier-queries";
+import { formatPhone, placeText, waDigits, type Phone, type Supplier } from "@/lib/supplier-model";
+import { countsQuery, supplierQuery } from "@/lib/supplier-queries";
+import { productTags, shipsText } from "@/lib/supplier-text";
+import { justPaid } from "@/lib/unlock-target";
 import { ErrorState, Loading } from "@/components/States";
-import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
-import { ASK, shipsText } from "@/lib/supplier-text";
-import { useSaved } from "@/hooks/use-saved";
-import { useContacts, usePlace } from "@/hooks/use-contacts";
 import { CategoryArt } from "@/components/CategoryArt";
-import { GoogleButton } from "@/components/GoogleButton";
+import { InstallCard } from "@/components/InstallCard";
+import { Offer } from "@/components/Offer";
+import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
+import { useAccess } from "@/hooks/use-access";
+import { addRecent } from "@/hooks/use-recent";
+import { useContacts, usePlace } from "@/hooks/use-contacts";
+import { useSaved } from "@/hooks/use-saved";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/fornecedor/$id")({
@@ -31,7 +35,23 @@ export const Route = createFileRoute("/fornecedor/$id")({
 
 function SupplierPage() {
   const { id } = Route.useParams();
-  const { data: s } = useSuspenseQuery(supplierQuery(id));
+  const query = useSuspenseQuery(supplierQuery(id));
+  const { hasAccess } = useAccess();
+  const s = query.data;
+  if (!s.masked) return <SupplierProfile s={s} />;
+  // Acabou de liberar e os dados completos ainda estão chegando.
+  if (hasAccess) return query.isError ? <ErrorState onRetry={() => void query.refetch()} /> : <Loading />;
+  return (
+    <div>
+      <Link to="/categoria/$id" params={{ id: s.category }} className="-mt-2 mb-2 inline-flex min-h-12 items-center gap-1.5 font-semibold text-primary">
+        <ChevronLeft className="size-6" aria-hidden /> {categoryLabel(s.category) ?? "Voltar"}
+      </Link>
+      <Offer supplier={s} />
+    </div>
+  );
+}
+
+function SupplierProfile({ s }: { s: Supplier }) {
   const router = useRouter();
   const canGoBack = useCanGoBack();
   const [copied, setCopied] = useState(false);
@@ -39,16 +59,19 @@ function SupplierPage() {
   const saved = ready && isSaved(s.id);
   const [zoom, setZoom] = useState<string | null>(null);
   const [photo, setPhoto] = useState(0);
+  const [paid] = useState(justPaid);
   const contacts = useContacts([s.id]);
-  const loggedIn = contacts.canSee || s.phones.length > 0;
-  const needsPayment = contacts.needsPayment;
   const placeInfo = usePlace(s.id);
+  const { data: counts } = useQuery(countsQuery());
   const phones = contacts.map[s.id] ?? s.phones; // categoria gratuita traz o contato do servidor
-  const wa = phones.find((p) => p.whatsapp)?.number;
-
-  const place = s.city && s.state ? `${s.city}/${s.state}` : s.city || s.state;
-  const first = phones[0];
+  const waiting = phones.length === 0 && (contacts.checking || contacts.loading);
+  const wa = phones.find((p) => p.whatsapp);
+  const others = phones.filter((p) => p !== wa);
   const message = s.category === "importacao" ? supplierMessageEn : supplierMessage;
+  const ships = shipsText(s);
+  const label = categoryLabel(s.category);
+  const more = (counts?.[s.category] ?? 1) - 1;
+  const cover = s.photos[photo] ?? s.photos[0];
   const share = async () => {
     const url = window.location.href;
     try {
@@ -62,35 +85,32 @@ function SupplierPage() {
       /* o cliente cancelou */
     }
   };
-  const conditions: { icon: LucideIcon; label: string; value: string }[] = [
-    { icon: Package, label: "Compra mínima", value: s.minimumOrder ?? ASK },
-    { icon: Truck, label: "Envia para sua cidade", value: shipsText(s) },
-    { icon: Clock, label: "Prazo de entrega", value: s.deliveryTime ?? ASK },
-    { icon: CreditCard, label: "Paga com", value: s.paymentMethods.length ? s.paymentMethods.join(", ") : ASK },
-  ];
-  const action = "flex min-h-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-secondary px-1 text-center text-sm font-bold text-foreground";
+  const small = "flex min-h-14 flex-1 items-center justify-center gap-2 rounded-lg bg-secondary px-2 text-[15px] font-bold";
 
   return (
-    <div className="-mx-4 -mt-5 pb-6 md:mx-auto md:max-w-3xl">
-      <div className="px-4 pt-3">
-        <button
-          type="button"
-          // Quem abriu por um link compartilhado não tem página anterior: vai para o início.
-          onClick={() => (canGoBack ? router.history.back() : void router.navigate({ to: "/" }))}
-          className="inline-flex min-h-11 items-center gap-2 text-base font-semibold text-primary"
-        >
-          <ArrowLeft className="size-6" aria-hidden /> Voltar
-        </button>
-      </div>
+    <div className="space-y-5 md:max-w-2xl">
+      {paid && (
+        <p role="status" className="-mx-4 -mt-5 flex items-center gap-3 bg-whatsapp/15 px-4 py-3 text-[17px] font-bold text-whatsapp md:mx-0 md:mt-0 md:rounded-lg">
+          <Check className="size-6" strokeWidth={3} aria-hidden /> Pix recebido. Tudo liberado!
+        </p>
+      )}
+      <button
+        type="button"
+        // Quem abriu por um link compartilhado não tem página anterior: vai para o início.
+        onClick={() => (canGoBack && !paid ? router.history.back() : void router.navigate({ to: "/" }))}
+        className="-mt-2 mb-0 inline-flex min-h-12 items-center gap-1.5 font-semibold text-primary"
+      >
+        <ChevronLeft className="size-6" aria-hidden /> {canGoBack && !paid ? "Voltar" : "Início"}
+      </button>
 
-      {s.photos.length === 0 ? (
-        <CategoryArt category={s.category} className="mx-4 mb-4 aspect-[16/7] rounded-2xl p-3" />
+      {!cover ? (
+        <CategoryArt category={s.category} className="aspect-[16/7] rounded-lg p-3" />
       ) : (
-        <div className="px-4 pb-4">
-          <button type="button" onClick={() => setZoom(s.photos[photo] ?? s.photos[0]!)} className="block w-full" aria-label="Ampliar foto">
-            <span className="relative block aspect-[16/9] w-full overflow-hidden rounded-2xl bg-secondary">
-              <img src={s.photos[photo] ?? s.photos[0]} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-xl" />
-              <img src={s.photos[photo] ?? s.photos[0]} alt={`Foto de ${s.name}`} className="relative size-full object-contain p-3" />
+        <div>
+          <button type="button" onClick={() => setZoom(cover)} className="block w-full" aria-label="Ampliar foto">
+            <span className="relative block aspect-[16/9] w-full overflow-hidden rounded-lg bg-secondary">
+              <img src={cover} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-50 blur-xl" />
+              <img src={cover} alt={`Foto de ${s.name}`} className="relative size-full object-contain p-3" />
             </span>
           </button>
           {s.photos.length > 1 && (
@@ -104,7 +124,7 @@ function SupplierPage() {
                     aria-label={`Ver foto ${i + 1}`}
                     className={`block overflow-hidden rounded-lg border-4 ${photo === i ? "border-primary" : "border-transparent"}`}
                   >
-                    <img src={src} alt="" loading="lazy" width={96} height={96} className="size-20 bg-muted object-cover" />
+                    <img src={src} alt="" loading="lazy" width={80} height={80} className="size-18 bg-muted object-cover" />
                   </button>
                 </li>
               ))}
@@ -113,123 +133,64 @@ function SupplierPage() {
         </div>
       )}
 
-      <div className="flex flex-col items-center gap-1 px-4 pb-5 text-center">
-        <h1 className="mt-2 text-[1.65rem] leading-tight font-bold tracking-tight">{s.name}</h1>
-        {loggedIn && first && <p className="text-lg text-muted-foreground">{formatPhone(first.number)}</p>}
-        {place && <p className="text-sm text-muted-foreground">{place}</p>}
+      <div>
+        <h1 className="text-[2.1rem] leading-[1.02]">{s.name}</h1>
+        <p className="mt-1 text-muted-foreground">{[placeText(s), productTags(s).slice(0, 4).join(", ")].filter(Boolean).join(". ")}</p>
       </div>
 
-      <div className="flex gap-2 px-4 pb-5">
-        {contacts.checking && !loggedIn ? null : !loggedIn ? (
-          <Link
-            to="/entrar"
-            className="flex min-h-[76px] flex-[2] flex-col items-center justify-center gap-1 rounded-xl bg-primary px-1 text-sm font-bold text-primary-foreground"
-          >
-            <Lock className="size-6" aria-hidden /> {needsPayment ? "Liberar contato" : "Ver contato"}
-          </Link>
+      <div className="space-y-2.5">
+        {waiting ? (
+          <Loading />
         ) : wa ? (
           <a
-            href={whatsappLink(waDigits(wa), message)}
+            href={whatsappLink(waDigits(wa.number), message)}
             target="_blank"
             rel="noreferrer"
-            className="flex min-h-[76px] flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-whatsapp px-1 text-sm font-bold text-whatsapp-foreground"
+            onClick={() => addRecent(s.id)}
+            className="flex min-h-[58px] items-center justify-center gap-2.5 rounded-lg bg-whatsapp px-4 text-lg font-bold text-whatsapp-foreground"
           >
-            <MessageCircle className="size-6" aria-hidden /> WhatsApp
+            <MessageCircle className="size-6" aria-hidden /> Chamar no WhatsApp
           </a>
+        ) : contacts.failed ? (
+          <ErrorState onRetry={contacts.retry} />
+        ) : phones.length === 0 ? (
+          <p className="rounded-lg bg-secondary p-4">Este fornecedor ainda não tem telefone cadastrado.</p>
         ) : null}
-        {loggedIn && first ? (
-          <a href={`tel:+${waDigits(first.number)}`} className={action}>
-            <Phone className="size-6" aria-hidden /> Ligar
-          </a>
-        ) : null}
-        <button type="button" onClick={share} className={action}>
-          <Share2 className="size-6" aria-hidden /> {copied ? "Link copiado" : "Compartilhar"}
-        </button>
-        <button type="button" onClick={() => toggle(s.id)} aria-pressed={saved} className={action}>
-          {saved ? <BookmarkCheck key="on" className="pop size-6" aria-hidden /> : <Bookmark key="off" className="size-6" aria-hidden />}
-          {saved ? "Salvo" : "Salvar"}
-        </button>
+        <div className="flex gap-2.5">
+          <button type="button" onClick={share} className={small}>
+            <Share2 className="size-5" aria-hidden /> {copied ? "Link copiado" : "Compartilhar"}
+          </button>
+          <button type="button" onClick={() => toggle(s.id)} aria-pressed={saved} className={small}>
+            {saved ? <BookmarkCheck key="on" className="pop size-5" aria-hidden /> : <Bookmark key="off" className="size-5" aria-hidden />}
+            {saved ? "Salvo" : "Salvar"}
+          </button>
+        </div>
       </div>
 
-      <Block>
-        <Line icon={Tag} label="Categorias" value={tagList([categoryLabel(s.category), ...s.subcategories])} />
-        {loggedIn && placeInfo?.address && <Line icon={MapPin} label="Endereço" value={placeInfo.address} />}
-        {s.description && <About text={s.description} />}
-      </Block>
-
-      <Block title="Condições">
-        {conditions.map((c) => (
-          <Line key={c.label} icon={c.icon} label={c.label} value={c.value} />
+      <div>
+        {wa && <PhoneLine phone={wa} message={message} id={s.id} />}
+        {others.map((p) => (
+          <PhoneLine key={p.number} phone={p} message={message} id={s.id} />
         ))}
-      </Block>
-
-      <Block title="Contatos">
-        {(contacts.checking && !loggedIn) || (contacts.loading && phones.length === 0) ? (
-          <div className="px-4"><Loading /></div>
-        ) : contacts.failed && phones.length === 0 ? (
-          <div className="px-4"><ErrorState onRetry={contacts.retry} /></div>
-        ) : !loggedIn ? (
-          <div className="space-y-3 px-4 py-3">
-            <p className="flex items-start gap-3 text-base leading-relaxed">
-              <Lock className="mt-1 size-6 shrink-0 text-muted-foreground" aria-hidden />
-              {s.masked ? `O nome, a foto, o endereço e o contato deste fornecedor ficam liberados depois que você entra e ativa a conta por ${brand.accessPrice}, uma vez só e sem mensalidade.` : `O endereço, os telefones e o WhatsApp ficam liberados depois que você entra e ativa a conta por ${brand.accessPrice}, uma vez só e sem mensalidade.`}
-            </p>
-            {needsPayment ? (
-              <Link to="/entrar" className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 text-center text-base font-bold text-primary-foreground">
-                Liberar acesso por {brand.accessPrice}
-              </Link>
-            ) : (
-              <GoogleButton redirectTo={`/fornecedor/${s.id}`} label="Entrar com Google para ver" />
-            )}
-          </div>
-        ) : phones.length === 0 ? (
-          <p className="px-4 py-3 text-lg text-muted-foreground">Sem contato cadastrado.</p>
-        ) : (
-          <>
-          <p className="px-4 py-3 text-lg text-muted-foreground">
-            Toque em um número para chamar. A mensagem já vai pronta: “{message}”
-          </p>
-          {phones.map((p) => {
-            const Icon = p.whatsapp ? MessageCircle : Phone;
-            return (
-              <a
-                key={p.number}
-                href={p.whatsapp ? whatsappLink(waDigits(p.number), message) : `tel:+${waDigits(p.number)}`}
-                target={p.whatsapp ? "_blank" : undefined}
-                rel="noreferrer"
-                className="flex min-h-14 items-center gap-4 px-4 py-2"
-              >
-                <Icon className="size-6 shrink-0 text-muted-foreground" aria-hidden />
-                <span>
-                  <span className="block text-base font-bold">{formatPhone(p.number)}</span>
-                  <span className="block text-sm text-muted-foreground">{p.whatsapp ? "WhatsApp" : "Telefone"}</span>
-                </span>
-              </a>
-            );
-          })}
-          </>
+        {placeInfo?.address && <Line icon={MapPin} label="Endereço" value={placeInfo.address} />}
+        {placeInfo?.mapsUrl && <LinkLine href={placeInfo.mapsUrl} icon={MapPin} text="Ver no mapa" />}
+        {s.paymentMethods.length > 0 && <Line icon={CreditCard} label="Paga com" value={s.paymentMethods.join(", ")} />}
+        {s.minimumOrder && <Line icon={Package} label="Compra mínima" value={s.minimumOrder} />}
+        {ships && <Line icon={Truck} label="Envia para sua cidade" value={ships} />}
+        {s.deliveryTime && <Line icon={Clock} label="Prazo de entrega" value={s.deliveryTime} />}
+        {s.description && <About text={s.description} />}
+        {s.instagramUrl && <LinkLine href={s.instagramUrl} icon={Globe} text={/(^|\.)instagram\.com$/i.test(new URL(s.instagramUrl).hostname) ? "Ver Instagram" : "Ver site"} />}
+        {phones.length > 0 && (
+          <LinkLine href={whatsappLink(brand.supportWhatsapp, `Olá! O contato do fornecedor ${s.name} mudou ou está errado.`)} icon={Flag} text="O número está errado? Avise" />
         )}
-      </Block>
+        {more > 0 && (
+          <Link to="/categoria/$id" params={{ id: s.category }} className="flex min-h-14 items-center justify-between gap-3 text-[17px] font-bold text-primary">
+            Ver {more === 1 ? "o outro" : `os outros ${more}`} de {label} <ChevronRight className="size-5" aria-hidden />
+          </Link>
+        )}
+      </div>
 
-      {(s.instagramUrl || (loggedIn && placeInfo?.mapsUrl)) && (
-        <Block>
-          {loggedIn && placeInfo?.mapsUrl && <LinkLine href={placeInfo.mapsUrl} icon={MapPin} text="Ver no mapa" />}
-          {s.instagramUrl && <LinkLine href={s.instagramUrl} icon={Globe} text={/(^|\.)instagram\.com$/i.test(new URL(s.instagramUrl).hostname) ? "Ver Instagram" : "Ver site"} />}
-        </Block>
-      )}
-
-      {loggedIn && (
-      <Block>
-        <a
-          href={whatsappLink(brand.supportWhatsapp, `Olá! O contato do fornecedor ${s.name} mudou ou está errado.`)}
-          target="_blank"
-          rel="noreferrer"
-          className="flex min-h-14 items-center gap-4 px-4 py-2 font-bold text-destructive"
-        >
-          <Flag className="size-6 shrink-0" aria-hidden /> O número mudou ou está errado? Avise
-        </a>
-      </Block>
-      )}
+      {paid && <InstallCard />}
 
       {zoom && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/90 p-3" role="dialog" aria-modal="true" onClick={() => setZoom(null)}>
@@ -243,35 +204,38 @@ function SupplierPage() {
   );
 }
 
-const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const row = "flex items-start gap-3.5 border-b border-border py-3";
 
-/** Tira repetições e termos que só juntam outros já listados (ex.: "Armações Solares"). */
-function tagList(items: (string | undefined)[]): string {
-  const seen = new Set<string>();
-  const uniq = items.filter((i): i is string => {
-    const k = norm(i || "");
-    if (!k || seen.has(k)) return false;
-    seen.add(k);
-    return true;
-  });
-  const singles = new Set(uniq.map(norm).filter((k) => !k.includes(" ")));
-  return uniq
-    .filter((i, idx) => idx === 0 || !norm(i).includes(" ") || !norm(i).split(" ").every((w) => singles.has(w)))
-    .slice(0, 4)
-    .join(", ");
+function PhoneLine({ phone: p, message, id }: { phone: Phone; message: string; id: string }) {
+  const Icon = p.whatsapp ? MessageCircle : PhoneIcon;
+  return (
+    <a
+      href={p.whatsapp ? whatsappLink(waDigits(p.number), message) : `tel:+${waDigits(p.number)}`}
+      target={p.whatsapp ? "_blank" : undefined}
+      rel="noreferrer"
+      onClick={() => p.whatsapp && addRecent(id)}
+      className={row}
+    >
+      <Icon className={`mt-0.5 size-6 shrink-0 ${p.whatsapp ? "text-whatsapp" : "text-primary"}`} aria-hidden />
+      <span>
+        <span className="block text-[15px] text-muted-foreground">{p.whatsapp ? "WhatsApp" : "Telefone"}</span>
+        <span className="block font-semibold">{formatPhone(p.number)}</span>
+      </span>
+    </a>
+  );
 }
 
 function About({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   const long = text.length > 220;
   return (
-    <div className="flex items-start gap-3.5 px-4 py-3">
-      <AlignLeft className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+    <div className={row}>
+      <AlignLeft className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-foreground">Sobre</p>
-        <p className={`mt-0.5 text-[15px] leading-relaxed whitespace-pre-line text-muted-foreground ${long && !open ? "line-clamp-4" : ""}`}>{text}</p>
+        <p className="text-[15px] text-muted-foreground">Sobre</p>
+        <p className={`whitespace-pre-line ${long && !open ? "line-clamp-4" : ""}`}>{text}</p>
         {long && (
-          <button type="button" onClick={() => setOpen(!open)} className="min-h-11 text-base font-semibold text-primary">
+          <button type="button" onClick={() => setOpen(!open)} className="min-h-11 font-semibold text-primary">
             {open ? "Mostrar menos" : "Ler mais"}
           </button>
         )}
@@ -280,22 +244,13 @@ function About({ text }: { text: string }) {
   );
 }
 
-function Block({ title, children }: { title?: string; children: React.ReactNode }) {
-  return (
-    <section className="border-t-[10px] border-secondary py-2">
-      {title && <h2 className="px-4 pt-2 text-base font-bold text-muted-foreground">{title}</h2>}
-      {children}
-    </section>
-  );
-}
-
 function Line({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="flex items-start gap-3.5 px-4 py-3">
-      <Icon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+    <div className={row}>
+      <Icon className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-foreground">{label}</p>
-        <p className="mt-0.5 text-[15px] leading-relaxed font-normal text-muted-foreground">{value}</p>
+        <p className="text-[15px] text-muted-foreground">{label}</p>
+        <p className="font-semibold">{value}</p>
       </div>
     </div>
   );
@@ -303,8 +258,8 @@ function Line({ icon: Icon, label, value }: { icon: LucideIcon; label: string; v
 
 function LinkLine({ href, icon: Icon, text }: { href: string; icon: LucideIcon; text: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3.5 px-4 py-2 text-base font-semibold text-primary">
-      <Icon className="size-5 shrink-0" aria-hidden /> {text}
+    <a href={href} target="_blank" rel="noreferrer" className="flex min-h-14 items-center gap-3.5 border-b border-border font-semibold text-primary">
+      <Icon className="size-6 shrink-0" aria-hidden /> {text}
     </a>
   );
 }

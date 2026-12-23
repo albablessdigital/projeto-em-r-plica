@@ -12,16 +12,13 @@ export const brand = {
   // Acesso aos contatos: Pix único, sem mensalidade. Mude os dois juntos (há teste que confere).
   accessPrice: "R$ 47,90",
   accessPriceValue: 47.9,
+  // Cores tiradas do logo. O verde é só do WhatsApp e do que é grátis ou já liberado.
   colors: {
-    primary: "#0A6B5C",
-    text: "#14181F",
+    primary: "#1F5FA8",
+    text: "#0C1F3F", // também é o fundo do topo: igual ao fundo da imagem do logo
     background: "#FFFFFF",
-    whatsapp: "#0A6B5C",
-    highlight: "#FFC83D",
-    // Logo Óptica Hub: gradiente azul e efeito de lente sobre azul-marinho.
-    logoBackground: "#081F3D",
-    logoGradient: ["#7DD3FC", "#0EA5E9", "#1D4ED8"],
-    logoLens: "#7DD3FC",
+    whatsapp: "#1B7A4B",
+    highlight: "#8FC4F2",
   },
 } as const;
 

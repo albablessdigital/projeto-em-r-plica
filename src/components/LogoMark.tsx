@@ -1,4 +1,3 @@
-import { brand } from "@/config/brand";
 import { logoImage } from "@/config/logo-image";
 
 // Símbolo aprovado por Júnior em 2026-12-14: a imagem escolhida, sem
@@ -7,7 +6,7 @@ export function LogoMark({ className = "size-10" }: { className?: string }) {
   return (
     <img
       src={logoImage}
-      alt={brand.name}
+      alt=""
       className={`${className} rounded-[22%] object-cover`}
       draggable={false}
     />

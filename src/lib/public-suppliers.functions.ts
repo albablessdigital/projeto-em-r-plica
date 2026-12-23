@@ -14,28 +14,10 @@ export const listSuppliersByCategory = createServerFn({ method: "GET" })
       .select(SUPPLIER_SELECT)
       .eq("published", true)
       .eq("category", data.category)
-      .order("featured", { ascending: false })
-      .order("display_order")
-      .order("name");
+      .order("name")
+      .order("id");
     if (error) throw new Error("Falha ao carregar fornecedores");
     return toSuppliers(rows, await viewerHasAccess());
-  });
-
-export const listSuppliersPage = createServerFn({ method: "GET" })
-  .inputValidator((d) => z.object({ offset: z.number().int().min(0).max(5000), limit: z.number().int().min(1).max(30) }).parse(d))
-  .handler(async ({ data }) => {
-    const { data: rows, error } = await dbClient()
-      .from("suppliers")
-      .select(SUPPLIER_SELECT)
-      .eq("published", true)
-      .order("featured", { ascending: false })
-      .order("display_order")
-      .order("name")
-      .order("id")
-      .range(data.offset, data.offset + data.limit);
-    if (error) throw new Error("Falha ao carregar fornecedores");
-    const hasMore = rows.length > data.limit;
-    return { items: await toSuppliers(rows.slice(0, data.limit), await viewerHasAccess()), hasMore };
   });
 
 export const getSupplierById = createServerFn({ method: "GET" })

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useContacts } from "@/hooks/use-contacts";
 import { CategoryArt } from "@/components/CategoryArt";
-import { SupplierCard } from "@/components/SupplierCard";
+import { SupplierRow } from "@/components/SupplierRow";
 import { ErrorState, Loading } from "@/components/States";
 import { useSaved } from "@/hooks/use-saved";
 import { savedQuery } from "@/lib/supplier-queries";
@@ -22,7 +22,7 @@ function SavedPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Salvos</h1>
+      <h1 className="text-[2.4rem]">Salvos</h1>
       <p className="text-muted-foreground">Ficam guardados só neste celular.</p>
       {(!ready || query.isLoading) && <Loading />}
       {query.isError && <ErrorState onRetry={() => void query.refetch()} />}
@@ -36,10 +36,10 @@ function SavedPage() {
           </Link>
         </div>
       )}
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="md:max-w-3xl">
         {list.map((s) => (
           <li key={s.id}>
-            <SupplierCard supplier={s} phones={contacts.canSee ? (contacts.map[s.id] ?? []) : undefined} />
+            <SupplierRow supplier={s} phones={contacts.canSee ? (contacts.map[s.id] ?? []) : undefined} />
           </li>
         ))}
       </ul>

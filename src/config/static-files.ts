@@ -13,7 +13,7 @@ export function staticFiles(): Record<string, string> {
     scope: "/",
     display: "standalone",
     background_color: brand.colors.background,
-    theme_color: brand.colors.primary,
+    theme_color: brand.colors.text,
     icons: [
       { src: "/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

@@ -7,14 +7,14 @@ export type CategoryId =
   | "maquinas"
   | "importacao";
 
-export const categories: { id: CategoryId; label: string; desc: string }[] = [
-  { id: "armacoes", label: "Armações", desc: "Atacado de armações" },
-  { id: "solares", label: "Solares", desc: "Óculos de sol" },
-  { id: "lentes", label: "Lentes", desc: "Lentes e tratamentos" },
-  { id: "acessorios", label: "Acessórios", desc: "Estojos, cordões e mais" },
-  { id: "gravacao", label: "Gravação da sua marca", desc: "Sua logo na armação" },
-  { id: "maquinas", label: "Máquinas e laboratório", desc: "Equipamentos e surfaçagem" },
-  { id: "importacao", label: "Importar da China", desc: "Fornecedores de fora" },
+export const categories: { id: CategoryId; label: string; short: string; desc: string }[] = [
+  { id: "armacoes", label: "Armações", short: "Armações", desc: "Atacado de armações" },
+  { id: "solares", label: "Solares", short: "Solares", desc: "Óculos de sol" },
+  { id: "lentes", label: "Lentes", short: "Lentes", desc: "Lentes e tratamentos" },
+  { id: "acessorios", label: "Acessórios", short: "Acessórios", desc: "Estojos, cordões e mais" },
+  { id: "gravacao", label: "Gravação da sua marca", short: "Gravação", desc: "Sua logo na armação" },
+  { id: "maquinas", label: "Máquinas e laboratório", short: "Máquinas", desc: "Equipamentos e surfaçagem" },
+  { id: "importacao", label: "Importar da China", short: "Importação", desc: "Fornecedores de fora" },
 ];
 
 export function categoryLabel(id: string) {
