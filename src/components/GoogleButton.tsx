@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { lovable } from "@/integrations/lovable/index";
+import { isInAppBrowser } from "@/lib/in-app-browser";
 
 export function GoogleButton({ redirectTo, label = "Entrar com Google", onStart }: { redirectTo?: string; label?: string; onStart?: () => void }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => setInApp(isInAppBrowser(navigator.userAgent)), []);
   const go = async () => {
     setBusy(true);
     setError(false);
@@ -22,6 +25,7 @@ export function GoogleButton({ redirectTo, label = "Entrar com Google", onStart 
     }
     setBusy(false);
   };
+  if (inApp) return <OpenInBrowser />;
   return (
     <div className="space-y-2">
       <button
@@ -34,6 +38,30 @@ export function GoogleButton({ redirectTo, label = "Entrar com Google", onStart 
         {busy ? "Aguarde..." : label}
       </button>
       {error && <p role="alert" className="font-bold text-destructive">Não deu certo. Tente de novo.</p>}
+    </div>
+  );
+}
+
+function OpenInBrowser() {
+  const [copied, setCopied] = useState(false);
+  const [url, setUrl] = useState("");
+  useEffect(() => setUrl(window.location.href), []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      /* o endereço fica na tela para copiar com o dedo */
+    }
+  };
+  return (
+    <div role="status" className="space-y-3 rounded-lg border-2 border-primary p-4">
+      <p className="font-bold">Para entrar, abra no navegador do celular (Chrome ou Safari).</p>
+      <p className="text-[15px]">Aqui dentro do aplicativo o Google não deixa fazer o login. Toque nos três pontinhos e em “Abrir no navegador”, ou copie o endereço.</p>
+      <p className="text-sm break-all text-muted-foreground select-all">{url}</p>
+      <button type="button" onClick={() => void copy()} className="min-h-14 w-full rounded-lg bg-navy px-4 text-lg font-bold text-white">
+        {copied ? "Endereço copiado" : "Copiar endereço"}
+      </button>
     </div>
   );
 }

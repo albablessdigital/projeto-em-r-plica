@@ -17,7 +17,19 @@ export const getPdfData = createServerFn({ method: "GET" })
     const { paymentNames, sellsText } = await import("@/lib/supplier-text");
     const { placeText } = await import("@/lib/supplier-model");
     const db = dbClient();
-    const ids = pdfEdition.supplierIds;
+    const { pickEdition } = await import("./pick");
+    const { brand } = await import("@/config/brand");
+    // Quem pode entrar no PDF: no ar, fora da Importação, com WhatsApp e endereço.
+    const [live, chat, located] = await Promise.all([
+      db.from("suppliers").select("id").eq("published", true).neq("category", "importacao"),
+      db.from("supplier_phones").select("supplier_id").eq("is_whatsapp", true),
+      paymentDb().from("supplier_places").select("supplier_id,address").neq("address", ""),
+    ]);
+    if (live.error || chat.error || located.error) throw new Error("Falha ao carregar o PDF");
+    const withChat = new Set(chat.data.map((p) => p.supplier_id as string));
+    const withAddress = new Set((located.data ?? []).filter((p) => String(p.address ?? "").trim()).map((p) => p.supplier_id as string));
+    const eligible = live.data.map((s) => s.id as string).filter((id) => withChat.has(id) && withAddress.has(id));
+    const ids = pickEdition(pdfEdition.supplierIds, eligible, brand.pdfSuppliers);
     const [rows, phones, places, total, buyer] = await Promise.all([
       db.from("suppliers").select(SUPPLIER_SELECT).eq("published", true).in("id", ids).order("name").order("id"),
       db.from("supplier_phones").select("supplier_id,number,is_whatsapp,position").in("supplier_id", ids).order("position"),

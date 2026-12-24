@@ -6,9 +6,7 @@ export const brand = {
   description:
     "Lista simples de fornecedores para óticas no Brasil: armações, solares, lentes, acessórios e mais. Veja a vitrine grátis e libere o contato direto no WhatsApp.",
   domain: "opticahub.com.br",
-  supportEmail: "contato@opticahub.com.br",
-  // Número fictício (somente dígitos, com DDI 55) — trocar pelo WhatsApp real de suporte.
-  supportWhatsapp: "5511900000000",
+  supportEmail: "opticahub0@gmail.com",
   // Preços: pagamento único, sem mensalidade. No Pix há R$ 5 de desconto.
   // acesso = app com todos + PDF. pdf = só o PDF. upgrade = quem tem o PDF e quer o app.
   prices: {
@@ -37,8 +35,10 @@ export function whatsappLink(phone: string, message: string) {
 
 export const supplierMessage = `Olá! Vi vocês no ${brand.name} e quero saber os preços.`;
 export const supplierMessageEn = `Hello! I found you on ${brand.name} and would like to know your prices.`;
-export const supportMessage = `Olá! Preciso de ajuda com o ${brand.name}.`;
-export const sellMessage = `Olá! Vendo para óticas e quero cadastrar minha empresa no ${brand.name}.`;
+// O único contato com os clientes é por e-mail.
+export const supportSubject = `Ajuda com o ${brand.name}`;
+export const sellSubject = `Quero cadastrar minha empresa no ${brand.name}`;
+export const mailLink = (subject: string) => `mailto:${brand.supportEmail}?subject=${encodeURIComponent(subject)}`;
 
 export function pageTitle(page?: string) {
   return page ? `${page} | ${brand.name}` : `${brand.name} — ${brand.slogan}`;

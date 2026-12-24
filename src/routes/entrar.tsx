@@ -12,21 +12,15 @@ import { InstallCard } from "@/components/InstallCard";
 import { useAccess } from "@/hooks/use-access";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/head";
-import { isValidCpfCnpj, onlyDigits } from "@/lib/cpf";
+import { cleanDoc, isValidCpfCnpj, maskDoc } from "@/lib/cpf";
 import { checkPixPayment, confirmCardPayment, startCardPayment, startPixPayment, type Pix } from "@/lib/payment.functions";
 import { ErrorState, Loading } from "@/components/States";
-import { supportMessage, whatsappLink, brand, money } from "@/config/brand";
+import { supportSubject, mailLink, brand, money } from "@/config/brand";
 
 export const Route = createFileRoute("/entrar")({
   head: () => pageHead("Entrar"),
   component: Entrar,
 });
-
-function maskDoc(v: string) {
-  const d = onlyDigits(v).slice(0, 14);
-  if (d.length <= 11) return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-  return d.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2");
-}
 
 function Entrar() {
   const a = useAccess();
@@ -89,7 +83,7 @@ function Entrar() {
   if (a.hasPdf && !(buying && a.enabled)) return <PdfOnly email={a.user.email ?? ""} canPay={a.enabled} onUpgrade={() => setBuying(true)} />;
   if (!a.enabled) return <Soon email={a.user.email ?? ""} />;
   const meta = a.user.user_metadata;
-  return <Pay cardLate={cardLate} name={String(meta?.["full_name"] ?? meta?.["name"] ?? "")} hasPdf={a.hasPdf} pending={a.pix} onPaid={onPaid} />;
+  return <Pay onChanged={a.refetch} cardLate={cardLate} name={String(meta?.["full_name"] ?? meta?.["name"] ?? "")} hasPdf={a.hasPdf} pending={a.pix} onPaid={onPaid} />;
 }
 
 function SignOut() {
@@ -124,8 +118,8 @@ function Help() {
       <Link to="/ajuda" className="flex min-h-12 items-center font-bold text-primary underline">
         Ajuda e perguntas frequentes
       </Link>
-      <a href={whatsappLink(brand.supportWhatsapp, supportMessage)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center font-bold text-primary underline">
-        Precisa de ajuda? Fale com a gente
+      <a href={mailLink(supportSubject)} className="flex min-h-12 flex-wrap items-center gap-x-1 font-bold break-all text-primary underline">
+        Precisa de ajuda? {brand.supportEmail}
       </a>
       <Link to="/privacidade" className="flex min-h-12 items-center text-muted-foreground underline">
         Privacidade e termos de uso
@@ -134,9 +128,9 @@ function Help() {
   );
 }
 
-type PayProps = { cardLate: boolean; name: string; hasPdf: boolean; pending: Partial<Record<Plan, Pix | null>>; onPaid: () => Promise<unknown> };
+type PayProps = { cardLate: boolean; name: string; hasPdf: boolean; pending: Partial<Record<Plan, Pix | null>>; onPaid: () => Promise<unknown>; onChanged: () => Promise<unknown> };
 
-function Pay({ cardLate, name: initialName, hasPdf, pending, onPaid }: PayProps) {
+function Pay({ cardLate, name: initialName, hasPdf, pending, onPaid, onChanged }: PayProps) {
   const [plan, setPlan] = useState<Plan>("acesso");
   useEffect(() => {
     if (!hasPdf) setPlan(chosenPlan.get() ?? "acesso");
@@ -148,6 +142,7 @@ function Pay({ cardLate, name: initialName, hasPdf, pending, onPaid }: PayProps)
   const PRICE = money(price.pix);
   const [name, setName] = useState(initialName);
   const [doc, setDoc] = useState("");
+  const [letters, setLetters] = useState(false); // teclado com letras, só para o CNPJ novo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Partial<Record<Plan, Pix>>>({});
@@ -197,14 +192,16 @@ function Pay({ cardLate, name: initialName, hasPdf, pending, onPaid }: PayProps)
     if (!isValidCpfCnpj(doc)) return setError("CPF ou CNPJ inválido. Confira os números.");
     setBusy(true);
     try {
-      const r = await startPixPayment({ data: { plan, name: name.trim(), cpfCnpj: onlyDigits(doc) } });
+      const r = await startPixPayment({ data: { plan, name: name.trim(), cpfCnpj: cleanDoc(doc) } });
       if (r.paid) await onPaid();
       else {
         setCopied(false);
-        setCreated((c) => ({ ...c, [plan]: r.pix }));
+        // Gerar um Pix cancela os outros abertos: a tela esquece os códigos antigos.
+        setCreated({ [plan]: r.pix });
+        await onChanged();
       }
     } catch {
-      setError("Não deu certo. Tente de novo.");
+      setError(/[A-Z]/.test(cleanDoc(doc)) ? "Não deu certo com este CNPJ. Use um CPF ou pague no cartão." : "Não deu certo. Tente de novo.");
     } finally {
       setBusy(false);
     }
@@ -219,15 +216,22 @@ function Pay({ cardLate, name: initialName, hasPdf, pending, onPaid }: PayProps)
       await onPaid();
     } catch {
       setError("Não deu certo. Tente de novo.");
+      setCreated({});
+      await onChanged();
     }
     setBusy(false);
   };
   // Voltou do Stripe pelo botão "voltar" do celular: a página vem da memória com o botão ainda travado.
   useEffect(() => {
-    const show = (e: PageTransitionEvent) => e.persisted && setBusy(false);
+    const show = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      setBusy(false);
+      setCreated({}); // ir para o cartão cancelou o Pix que estava aberto
+      void onChanged();
+    };
     window.addEventListener("pageshow", show);
     return () => window.removeEventListener("pageshow", show);
-  }, []);
+  }, [onChanged]);
 
   const copy = async () => {
     if (!pix) return;
@@ -279,8 +283,13 @@ function Pay({ cardLate, name: initialName, hasPdf, pending, onPaid }: PayProps)
           </label>
           <label className="block space-y-1.5 text-base font-semibold">
             CPF ou CNPJ
-            <input className={field} value={doc} onChange={(e) => setDoc(maskDoc(e.target.value))} inputMode="numeric" autoComplete="off" />
+            <input className={field} value={doc} onChange={(e) => setDoc(maskDoc(e.target.value))} inputMode={letters ? "text" : "numeric"} autoCapitalize="characters" autoComplete="off" />
           </label>
+          {!letters && (
+            <button type="button" onClick={() => setLetters(true)} className="min-h-11 font-bold text-primary underline">
+              Meu CNPJ tem letras
+            </button>
+          )}
           <p className="text-muted-foreground">O CPF vai só para o Stripe, que gera o Pix. Não mostramos para ninguém.</p>
           {error && <p role="alert" className="font-bold text-destructive">{error}</p>}
           <button disabled={busy} className="flex min-h-14 w-full items-center justify-center rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground disabled:opacity-60">

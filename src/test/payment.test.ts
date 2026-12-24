@@ -37,11 +37,15 @@ function from(name: string) {
   };
 }
 const canceled: string[] = [];
+let onCancel: () => unknown = () => undefined;
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: (n: string) => from(n) } }));
 vi.mock("@/lib/stripe.server", async (real) => ({
   ...(await real<object>()),
   getPayment: async () => pay,
-  cancelPayment: async (id: string) => void canceled.push(id),
+  cancelPayment: async (id: string) => {
+    canceled.push(id);
+    onCancel();
+  },
 }));
 
 const user = "11111111-1111-4111-8111-111111111111";
@@ -52,6 +56,7 @@ describe("Pagamento", () => {
   beforeEach(() => {
     for (const k of Object.keys(t)) delete t[k];
     canceled.length = 0;
+    onCancel = () => undefined;
     t["pix_charges"] = [row("acesso")];
     pay = { status: "succeeded", returned: false, value: 47.9, ref: `${user}:acesso`, buyer: null };
   });
@@ -112,6 +117,37 @@ describe("Pagamento", () => {
     pay["ref"] = `${user}:upgrade`;
     expect(await sync()).toBe("paid");
     expect(t["user_access"]).toHaveLength(1);
+  });
+  it("pagou em dobro: devolver uma cobrança não tira o acesso da outra", async () => {
+    await sync();
+    t["pix_charges"]!.push(row("acesso", { asaas_payment_id: "pi_2", status: "PAID", value: 52.9 }));
+    pay["returned"] = true;
+    expect(await sync()).toBe("refunded");
+    expect(t["user_access"]).toEqual([{ user_id: user, asaas_payment_id: "pi_2", amount: 52.9 }]);
+  });
+  it("antes de outra forma de pagar, o Pix aberto é cancelado", async () => {
+    const { closePendingPix } = await import("@/lib/access.server");
+    pay["status"] = "requires_action";
+    onCancel = () => (pay["status"] = "canceled");
+    expect(await closePendingPix(user)).toBe(false);
+    expect(canceled).toEqual(["pi_1"]);
+    expect(t["pix_charges"]![0]!["status"]).toBe("CANCELED");
+  });
+  it("Pix já pago não é cancelado nem cobrado de novo", async () => {
+    const { closePendingPix } = await import("@/lib/access.server");
+    expect(await closePendingPix(user)).toBe(true);
+    expect(canceled).toEqual([]);
+    expect(t["user_access"]).toHaveLength(1);
+  });
+  it("se não der para cancelar, não abre outra cobrança", async () => {
+    const { closePendingPix } = await import("@/lib/access.server");
+    pay["status"] = "processing";
+    await expect(closePendingPix(user)).rejects.toThrow();
+  });
+  it("fornecedor fora do ar é substituído no PDF", async () => {
+    const { pickEdition } = await import("@/lib/pdf/pick");
+    expect(pickEdition(["b", "c"], ["a", "b", "d"], 2)).toEqual(["b", "a"]);
+    expect(pickEdition(["b", "a"], ["a", "b", "d"], 2)).toEqual(["b", "a"]);
   });
   it("cada plano tem o produto certo", () => {
     expect(productFor("acesso", false)).toBe("acesso");

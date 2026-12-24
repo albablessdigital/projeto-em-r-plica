@@ -101,13 +101,18 @@ async function replacePhones(id: string, phones: { number: string; is_whatsapp: 
 
 // Importação: reimportar o mesmo id atualiza; tudo entra como não publicado.
 export async function importSupplier(item: ImportedSupplier) {
-  const { phones, pending, address, maps_url, ...rest } = item;
+  // As fotos não entram aqui: só mudam depois de copiadas, para uma falha não apagar as antigas.
+  const { phones, pending, address, maps_url, cover_image_url: _cover, gallery_urls: _gallery, ...rest } = item;
+  const before = await supabase.from("suppliers").select("cover_image_url,gallery_urls").eq("id", item.id).maybeSingle();
+  if (before.error) throw before.error;
+  const hadPhotos = !!(before.data?.cover_image_url || before.data?.gallery_urls?.length);
   const { error } = await supabase.from("suppliers").upsert({ ...rest, address: "", maps_url: null, payment_methods: rest.payment_methods as never, published: false }, { onConflict: "id" });
   if (error) throw error;
   await savePlace(item.id, address, maps_url);
   await replacePhones(item.id, phones);
   const { error: nErr } = await supabase.from("supplier_notes").upsert({ supplier_id: item.id, pending });
   if (nErr) throw nErr;
+  return { hadPhotos };
 }
 
 export async function setPhotos(id: string, cover: string | null, gallery: string[]) {

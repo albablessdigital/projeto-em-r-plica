@@ -37,26 +37,31 @@ function ImportPage() {
     for (const item of preview.items) {
       n++;
       setProgress(`Gravando ${n} de ${preview.items.length}: ${item.name}`);
+      let hadPhotos = false;
       try {
-        await importSupplier(item);
+        ({ hadPhotos } = await importSupplier(item));
         r.saved++;
       } catch {
         r.failedRows.push({ id: item.id, message: "não foi possível gravar" });
         continue;
       }
-      const urls = [item.cover_image_url, ...item.gallery_urls].filter((u): u is string => !!u && !isStoredPath(u));
-      if (!urls.length) continue;
-      setProgress(`Copiando fotos ${n} de ${preview.items.length}: ${item.name}`);
+      const wanted = [item.cover_image_url, ...item.gallery_urls].filter((u): u is string => !!u);
+      if (!wanted.length) continue; // CSV sem foto: fica como está
+      const urls = wanted.filter((u) => !isStoredPath(u));
       try {
-        const results = await copy({ data: { supplierId: item.id, urls } });
-        const byUrl = new Map(results.map((x) => [x.url, x]));
-        for (const x of results) if (!x.path) r.failedPhotos.push({ id: item.id, url: x.url, reason: x.error ?? "erro" });
-        const resolve = (u: string | null) => (u ? (isStoredPath(u) ? u : byUrl.get(u)?.path ?? null) : null);
-        const all = [resolve(item.cover_image_url), ...item.gallery_urls.map(resolve)].filter((p): p is string => !!p);
-        await setPhotos(item.id, all[0] ?? null, all.slice(1));
+        const copied = new Map<string, string>();
+        if (urls.length) {
+          setProgress(`Copiando fotos ${n} de ${preview.items.length}: ${item.name}`);
+          for (const x of await copy({ data: { supplierId: item.id, urls } })) {
+            if (x.path) copied.set(x.url, x.path);
+            else r.failedPhotos.push({ id: item.id, url: x.url, reason: x.error ?? "erro" });
+          }
+        }
+        const all = wanted.flatMap((u) => (isStoredPath(u) ? [u] : (copied.get(u) ?? [])));
+        // Faltou alguma e já havia fotos: as antigas ficam.
+        if (all.length && !(hadPhotos && all.length < wanted.length)) await setPhotos(item.id, all[0]!, all.slice(1));
       } catch {
         for (const u of urls) r.failedPhotos.push({ id: item.id, url: u, reason: "erro ao copiar" });
-        await setPhotos(item.id, null, []).catch(() => undefined);
       }
     }
     setProgress(null);

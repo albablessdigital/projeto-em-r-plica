@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Search } from "lucide-react";
 import { SupplierRow } from "@/components/SupplierRow";
-import { brand, money, sellMessage, whatsappLink } from "@/config/brand";
+import { brand, mailLink, money, sellSubject } from "@/config/brand";
 import { isFreeCategory } from "@/config/masking";
 import { categories } from "@/data/categories";
 import { useAccess } from "@/hooks/use-access";
@@ -102,7 +102,7 @@ function Index() {
       )}
 
       <footer className="flex flex-wrap gap-x-6 border-t border-border pt-3 text-[15px] text-muted-foreground">
-        <a href={whatsappLink(brand.supportWhatsapp, sellMessage)} target="_blank" rel="noreferrer" className="flex min-h-12 items-center underline">
+        <a href={mailLink(sellSubject)} className="flex min-h-12 items-center underline">
           Vende para óticas? Cadastre sua empresa
         </a>
         <Link to="/ajuda" className="flex min-h-12 items-center underline">Ajuda</Link>

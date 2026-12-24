@@ -1,10 +1,16 @@
-// Validação de CPF/CNPJ (só dígitos e dígitos verificadores).
-export function onlyDigits(v: string) {
-  return v.replace(/\D/g, "");
+// Validação de CPF/CNPJ (formato e dígitos verificadores). Desde julho de 2026 o CNPJ pode ter letras.
+export function cleanDoc(v: string) {
+  return v.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+export function maskDoc(v: string) {
+  const d = cleanDoc(v).slice(0, 14);
+  if (/^\d{0,11}$/.test(d)) return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  return d.replace(/^(\w{2})(\w)/, "$1.$2").replace(/^(\w{2})\.(\w{3})(\w)/, "$1.$2.$3").replace(/\.(\w{3})(\w)/, ".$1/$2").replace(/(\/\w{4})(\w)/, "$1-$2");
 }
 
 function cpfOk(d: string) {
-  if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+  if (!/^\d{11}$/.test(d) || /^(\d)\1+$/.test(d)) return false;
   const calc = (n: number) => {
     let sum = 0;
     for (let i = 0; i < n; i++) sum += Number(d[i]) * (n + 1 - i);
@@ -15,11 +21,11 @@ function cpfOk(d: string) {
 }
 
 function cnpjOk(d: string) {
-  if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
+  if (!/^[A-Z0-9]{12}\d{2}$/.test(d) || /^(\d)\1+$/.test(d)) return false;
   const calc = (n: number) => {
     const w = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
     let sum = 0;
-    for (let i = 0; i < n; i++) sum += Number(d[i]) * w[i]!;
+    for (let i = 0; i < n; i++) sum += (d.charCodeAt(i) - 48) * w[i]!; // letra vale o código menos 48
     const r = sum % 11;
     return r < 2 ? 0 : 11 - r;
   };
@@ -27,6 +33,6 @@ function cnpjOk(d: string) {
 }
 
 export function isValidCpfCnpj(v: string) {
-  const d = onlyDigits(v);
+  const d = cleanDoc(v);
   return cpfOk(d) || cnpjOk(d);
 }

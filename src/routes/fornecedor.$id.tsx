@@ -14,7 +14,7 @@ import { ErrorState, Loading } from "@/components/States";
 import { NameChart } from "@/components/NameChart";
 import { InstallCard } from "@/components/InstallCard";
 import { Offer } from "@/components/Offer";
-import { brand, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
+import { mailLink, supplierMessage, supplierMessageEn, whatsappLink } from "@/config/brand";
 import { useAccess } from "@/hooks/use-access";
 import { addRecent } from "@/hooks/use-recent";
 import { useContacts, usePlace } from "@/hooks/use-contacts";
@@ -91,7 +91,7 @@ function SupplierProfile({ s }: { s: Supplier }) {
     <div className="space-y-5 md:max-w-2xl">
       {paid && (
         <p role="status" className="-mx-4 -mt-5 flex items-center gap-3 bg-whatsapp/15 px-4 py-3 text-[17px] font-bold text-whatsapp md:mx-0 md:mt-0 md:rounded-lg">
-          <Check className="size-6" strokeWidth={3} aria-hidden /> Pix recebido. Tudo liberado!
+          <Check className="size-6" strokeWidth={3} aria-hidden /> Pagamento recebido. Tudo liberado!
         </p>
       )}
       <button
@@ -181,7 +181,7 @@ function SupplierProfile({ s }: { s: Supplier }) {
         {s.description && <About text={s.description} />}
         {s.instagramUrl && <LinkLine href={s.instagramUrl} icon={Globe} text={/(^|\.)instagram\.com$/i.test(new URL(s.instagramUrl).hostname) ? "Ver Instagram" : "Ver site"} />}
         {phones.length > 0 && (
-          <LinkLine href={whatsappLink(brand.supportWhatsapp, `Olá! O contato do fornecedor ${s.name} mudou ou está errado.`)} icon={Flag} text="O número está errado? Avise" />
+          <LinkLine href={mailLink(`Contato errado: ${s.name}`)} icon={Flag} text="O número está errado? Avise por e-mail" />
         )}
         {more > 0 && (
           <Link to="/categoria/$id" params={{ id: s.category }} className="flex min-h-14 items-center justify-between gap-3 text-[17px] font-bold text-primary">

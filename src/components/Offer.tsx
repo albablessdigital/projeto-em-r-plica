@@ -25,9 +25,9 @@ export function Offer({ supplier }: { supplier?: Supplier }) {
     if (supplier) unlockTarget.set(supplier.id);
   };
   const gains = [
-    [plan === "pdf" ? `Nome e foto de ${brand.pdfSuppliers}${total ? ` dos ${total}` : ""}` : total ? `Nome e foto dos ${total}` : "Nome e foto de todos", "Você sabe com quem está falando"],
+    [plan === "pdf" ? `Nome de ${brand.pdfSuppliers}${total ? ` dos ${total}` : ""}` : total ? `Nome dos ${total}` : "Nome de todos", "Você sabe com quem está falando"],
     ["WhatsApp e telefone", "A mensagem já vai pronta"],
-    ["Endereço e mapa", "Para comprar pessoalmente"],
+    ["Foto, endereço e mapa", "Quando o fornecedor tem"],
   ];
   return (
     <div className="space-y-4 md:max-w-xl">

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isValidCpfCnpj, onlyDigits } from "./cpf";
+import { cleanDoc, isValidCpfCnpj } from "./cpf";
 import { siteUrl } from "@/config/brand";
 import { PRICES, productFor, type Plan, type Product } from "./payment-rules";
 
@@ -95,14 +95,21 @@ export const startPixPayment = createServerFn({ method: "POST" })
     const { paymentDb } = await import("./access.server");
     if (!stripe.stripeEnabled()) throw new Error("Pagamento ainda não está ligado");
 
-    const own = await owned(context.supabase, context.userId);
-    if (own.hasAccess || (data.plan === "pdf" && own.hasPdf)) return { paid: true as const };
-    const product = productFor(data.plan, own.hasPdf);
-    const old = await pendingPix(context.userId, product);
+    let own = await owned(context.supabase, context.userId);
+    const done = () => own.hasAccess || (data.plan === "pdf" && own.hasPdf);
+    if (done()) return { paid: true as const };
+    let old = await pendingPix(context.userId, productFor(data.plan, own.hasPdf));
+    const { closePendingPix } = await import("./access.server");
+    if (await closePendingPix(context.userId, old?.payload)) {
+      own = await owned(context.supabase, context.userId);
+      if (done()) return { paid: true as const };
+      old = null;
+    }
     if (old) return { paid: false as const, pix: old };
+    const product = productFor(data.plan, own.hasPdf);
 
     const email = (context.claims as { email?: string }).email ?? "";
-    const pix = await stripe.createPix(context.userId, product, { name: data.name, email, taxId: onlyDigits(data.cpfCnpj) });
+    const pix = await stripe.createPix(context.userId, product, { name: data.name, email, taxId: cleanDoc(data.cpfCnpj) });
     const { error } = await paymentDb()
       .from("pix_charges")
       .upsert(
@@ -136,8 +143,14 @@ export const startCardPayment = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const stripe = await import("./stripe.server");
     if (!stripe.stripeEnabled()) throw new Error("Pagamento ainda não está ligado");
-    const own = await owned(context.supabase, context.userId);
-    if (own.hasAccess || (data.plan === "pdf" && own.hasPdf)) return { paid: true as const };
+    let own = await owned(context.supabase, context.userId);
+    const done = () => own.hasAccess || (data.plan === "pdf" && own.hasPdf);
+    if (done()) return { paid: true as const };
+    const { closePendingPix } = await import("./access.server");
+    if (await closePendingPix(context.userId)) {
+      own = await owned(context.supabase, context.userId);
+      if (done()) return { paid: true as const };
+    }
     const email = (context.claims as { email?: string }).email ?? "";
     const url = await stripe.createCardPage(context.userId, productFor(data.plan, own.hasPdf), email, safeOrigin(data.origin));
     return { paid: false as const, url };

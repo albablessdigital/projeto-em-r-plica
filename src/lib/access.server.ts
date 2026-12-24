@@ -51,8 +51,46 @@ export async function syncPayment(paymentId: string): Promise<PaymentOutcome> {
   if (outcome === "refunded") {
     check((await db.from("user_access").delete().eq("asaas_payment_id", paymentId)).error, "retirar acesso");
     await record(`estorno:${paymentId}`, "ACCESS_REVOKED", paymentId);
+    await keepAccessIfPaidElsewhere(userId);
   }
   return outcome;
+}
+
+// Devolveu uma cobrança, mas outra do app continua paga (pagamento em dobro): o acesso fica.
+async function keepAccessIfPaidElsewhere(userId: string) {
+  const db = paymentDb();
+  const { data, error } = await db.from("pix_charges").select("asaas_payment_id,product,value").eq("user_id", userId).eq("status", STATUS.paid);
+  check(error, "ler outras cobranças");
+  const other = data?.find((c) => c.product !== "pdf");
+  if (!other) return;
+  const saved = await db
+    .from("user_access")
+    .upsert({ user_id: userId, asaas_payment_id: other.asaas_payment_id, amount: other.value }, { onConflict: "user_id", ignoreDuplicates: true });
+  check(saved.error, "manter acesso");
+}
+
+// Antes de abrir outra forma de pagar: cancela os Pix abertos (menos o que vai ser reaproveitado).
+// Devolve true se algum deles já tinha sido pago, para não cobrar de novo.
+export async function closePendingPix(userId: string, keepPayload?: string): Promise<boolean> {
+  const { data, error } = await paymentDb().from("pix_charges").select("asaas_payment_id,pix_payload").eq("user_id", userId).eq("status", "PENDING");
+  check(error, "ler Pix abertos");
+  let paid = false;
+  for (const c of data ?? []) {
+    if (keepPayload && c.pix_payload === keepPayload) continue;
+    const id = c.asaas_payment_id as string;
+    let outcome = await syncPayment(id);
+    if (outcome === "pending") {
+      try {
+        await stripe.cancelPayment(id);
+      } catch {
+        /* pode ter sido pago agora: a conferência abaixo diz */
+      }
+      outcome = await syncPayment(id);
+      if (outcome === "pending") throw new Error("Não deu para cancelar o Pix anterior");
+    }
+    if (outcome === "paid") paid = true;
+  }
+  return paid;
 }
 
 // Pagou: os outros códigos Pix abertos da mesma pessoa deixam de valer, para ela não pagar duas vezes.
